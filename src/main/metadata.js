@@ -1,3 +1,4 @@
+const electron = require('electron')
 const fs = require('fs')
 const path = require('path')
 const zlib = require('zlib')
@@ -29,11 +30,35 @@ const MAX_RETRIES = 3
 
 class Metadata {
   runner = false
+  failed = false
 
   notifier (info, mod) {
     const text = mod === 'metadata' ? 'Card Database' : 'Locale Database'
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
     shared.popup('MTGJSON Database', text, small, info.percent)
+  }
+
+  // an empty database breaks every card, so say it out loud instead of only logging it
+  fail (detail) {
+    this.data = null
+    this.locales = null
+    this.failed = true
+
+    electron.dialog.showMessageBox({
+      type: 'error',
+      message: 'Could not load the card database.',
+      detail
+    })
+  }
+
+  // a corrupt archive never parses on a retry, drop it so the next attempt downloads it again
+  read (file) {
+    try {
+      return JSON.parse(zlib.gunzipSync(fs.readFileSync(file)))
+    } catch (err) {
+      fs.rmSync(file, { force: true })
+      throw err
+    }
   }
 
   async reload (force, retries = 0) {
@@ -42,56 +67,63 @@ class Metadata {
 
     // fetch metadata if not existing
     if (force || !fs.existsSync(data) || !fs.existsSync(locales)) {
-      const data = downloader.queue(
+      const dataQueue = downloader.queue(
         'https://github.com/shagu/macaco-data/releases/latest/download/macaco-data.json.gz',
         path.join(shared.userdir, 'db', 'macaco-data.json.gz'),
         (state) => { this.notifier(state, 'metadata') }, true, 'metadata'
       )
 
-      const locales = downloader.queue(
+      const localesQueue = downloader.queue(
         'https://github.com/shagu/macaco-data/releases/latest/download/macaco-locales.json.gz',
         path.join(shared.userdir, 'db', 'macaco-locales.json.gz'),
         (state) => { this.notifier(state, 'locale') }, true, 'metadata'
       )
 
-      await Promise.all([locales, data])
+      await Promise.all([localesQueue, dataQueue])
+
+      // the queue swallows download errors, a missing file is the only reliable signal
+      if (!fs.existsSync(data) || !fs.existsSync(locales)) {
+        this.fail('The database could not be downloaded. Check your connection, then use "Update Macaco Metadata" to try again.')
+        return
+      }
     }
 
     try {
       shared.popup('MTGJSON Database', 'Loading Metadata', false, 0)
 
-      const rawdata = fs.readFileSync(data)
-      this.data = JSON.parse(zlib.gunzipSync(rawdata))
+      this.data = this.read(data)
 
       shared.popup('MTGJSON Database', 'Loading Metadata', false, 50)
 
-      const rawlocales = fs.readFileSync(locales)
-      this.locales = JSON.parse(zlib.gunzipSync(rawlocales))
+      this.locales = this.read(locales)
 
       shared.popup('MTGJSON Database', 'Loading Metadata', false, 100)
+      this.failed = false
     } catch (err) {
       if (retries < MAX_RETRIES) {
-        console.log(`Corrupted MTJSON database detected. Retry ${retries + 1}/${MAX_RETRIES}...`)
-        await this.reload(force, retries + 1)
+        console.log(`Corrupted MTJSON database detected (${err.message}). Retry ${retries + 1}/${MAX_RETRIES}...`)
+        await this.reload(true, retries + 1)
       } else {
         console.error('Failed to load MTJSON database after 3 retries. Manual reimport may be required.')
-        this.data = null
-        this.locales = null
+        this.fail('The database is corrupt and could not be replaced. Use "Update Macaco Metadata" to try again.')
       }
     }
   }
 
   async initialized () {
-    if (!this.data || !this.locales) {
-      if (!this.runner) this.runner = this.reload()
-      await this.runner
-    }
+    if (this.data && this.locales) return
+
+    // retrying a failed download on every query would hammer the network
+    if (this.failed) return
+
+    if (!this.runner) this.runner = this.reload()
+    await this.runner
   }
 
   async edition (edition) {
     await this.initialized()
 
-    if (!this.data[edition.toUpperCase()]) return []
+    if (!this.data || !this.data[edition.toUpperCase()]) return []
 
     const numbers = []
     for (const [number] of Object.entries(this.data[edition.toUpperCase()])) {

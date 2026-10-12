@@ -1,6 +1,7 @@
 const fs = require('fs')
 const http = require('https')
 const path = require('path')
+const stream = require('stream')
 const shared = require('./shared.js')
 
 class Downloader {
@@ -24,41 +25,55 @@ class Downloader {
     }
 
     return new Promise((resolve, reject) => {
+      // every failure path ends here, so the promise settles exactly once and never hangs
+      let settled = false
+      const settle = (err) => {
+        if (settled) return
+        settled = true
+
+        if (err) {
+          info.status = -1
+          notify(info)
+          reject(err)
+        } else {
+          resolve()
+        }
+      }
+
       const request = http.get(url, {
         headers: {
           'User-Agent': 'Macaco [github.com/shagu/macaco]',
           Accept: '*/*'
         },
         timeout: 30000
-      }, async (response) => {
-        // handle non-200 http status codes
+      }, (response) => {
+        // handle redirects, discard the body to release the socket
         if (response.statusCode === 301 || response.statusCode === 302) {
+          response.resume()
+          info.status = 1
           info.redirect = response.headers.location
-          await this.fetch(info.redirect, info.file, notify, force, info.queue, info.url)
-          resolve()
+
+          this.fetch(info.redirect, info.file, notify, force, info.queue, info.url)
+            .then(() => settle())
+            .catch(settle)
         } else if (response.statusCode !== 200) {
-          info.status = -1
-          notify(info)
-          resolve()
+          response.resume()
+          settle(new Error(`Request for ${info.url} failed with status ${response.statusCode}`))
         } else {
           info.size = parseInt(response.headers['content-length'], 10)
 
           // create directory
-          const destfolder = path.parse(info.file).dir
-          fs.mkdirSync(destfolder, { recursive: true })
+          fs.mkdirSync(path.parse(info.file).dir, { recursive: true })
 
           // skip download of existing file with same size
-          if (!force && fs.existsSync(file) && info.size === fs.statSync(info.file).size) {
-            resolve()
+          if (!force && fs.existsSync(info.file) && info.size === fs.statSync(info.file).size) {
+            response.destroy()
+            settle()
             return
           }
 
-          // write the pipe directly into file
-          const output = fs.createWriteStream(file)
-          response.pipe(output)
-
           // notify goes here
-          response.on('data', function (chunk) {
+          response.on('data', (chunk) => {
             info.downloaded += chunk.length
 
             if (info.size > 0) {
@@ -68,41 +83,53 @@ class Downloader {
             notify(info)
           })
 
-          output.on('finish', () => {
-            output.close()
-            info.status = 1
+          // stream straight into the file, pipeline also catches aborted transfers
+          stream.pipeline(response, fs.createWriteStream(info.file), (err) => {
+            if (err) {
+              // a truncated file must not pass the size check on the next run
+              try {
+                if (fs.statSync(info.file).isFile()) fs.rmSync(info.file)
+              } catch (cleanup) {
+                // the write never reached a file of ours, nothing to clean up
+              }
 
+              settle(err)
+              return
+            }
+
+            info.status = 1
             notify(info)
-            resolve()
+            settle()
           })
         }
       })
 
       request.on('timeout', () => {
-        info.status = -1
-        request.destroy()
-        notify(info)
-        reject(new Error('Request timed out'))
+        // destroy with an error, so the error handler below settles the promise
+        request.destroy(new Error('Request timed out'))
       })
 
-      request.on('error', function (err) {
-        info.status = -1
-
-        notify(info)
-        reject(err)
-      })
+      request.on('error', settle)
 
       notify(info)
     })
   }
 
   async worker (process) {
-    while (process.tasks[0]) {
-      const current = process.tasks.shift()
-      await this.fetch(current.url, current.path, current.notify, current.force, current.queue)
-    }
+    try {
+      while (process.tasks[0]) {
+        const current = process.tasks.shift()
 
-    process.promise = null
+        try {
+          await this.fetch(current.url, current.path, current.notify, current.force, current.queue)
+        } catch (err) {
+          // a single failure must not stop the queue or leave process.promise rejected
+          console.log(`Download of ${current.url} failed: ${err.message}`)
+        }
+      }
+    } finally {
+      process.promise = null
+    }
   }
 
   async queue (url, path, notify, force, queueName) {
