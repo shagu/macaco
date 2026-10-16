@@ -70,64 +70,55 @@ export default class UIWindowPopups extends HTMLElement {
 
   popup (title, text, small, progress) {
     // try to reuse existing popup
-    let popup = this.popups.filter(obj => {
-      return obj.title === title
-    })
+    let popup = this.popups.find((obj) => obj.title === title)
 
-    popup = popup && popup[0]
-
-    // create a new object if nothing is found
+    // create a new object if nothing is found, its nodes are built once and updated in place
     if (!popup) {
-      popup = { }
-      popup.dom = document.createElement('div')
+      popup = { title, dom: document.createElement('div'), nodes: {} }
       popup.dom.setAttribute('id', 'popup')
+
+      for (const name of ['title', 'text', 'small', 'progress']) {
+        const node = document.createElement(name === 'progress' ? 'progress' : 'div')
+        node.setAttribute('id', name)
+        popup.nodes[name] = node
+        popup.dom.appendChild(node)
+      }
+
       this.popups.push(popup)
+      this.shadow.appendChild(popup.dom)
     }
 
-    // update existing values
-    popup.title = title
-    popup.text = text
-    popup.small = small
-    popup.progress = progress
-    popup.time = Date.now()
+    this.update(popup, 'title', title)
+    this.update(popup, 'text', text)
+    this.update(popup, 'small', small)
+    this.update(popup, 'progress', progress)
 
-    // update ui
-    this.render()
+    // restart the fade timeline, a popup only expires once it stops reporting
+    popup.dom.style.opacity = '1'
+    clearTimeout(popup.fade)
+    clearTimeout(popup.expire)
+
+    popup.fade = setTimeout(() => { popup.dom.style.opacity = '0' }, 3000)
+    popup.expire = setTimeout(() => {
+      popup.dom.remove()
+      this.popups.splice(this.popups.indexOf(popup), 1)
+    }, 4000)
   }
 
-  render () {
-    // clear current popups
-    this.shadow.innerHTML = ''
-    for (const popup of this.popups) {
-      popup.dom.innerHTML = ''
+  update (popup, name, value) {
+    const node = popup.nodes[name]
 
-      const title = document.createElement('div')
-      title.setAttribute('id', 'title')
-      title.innerHTML = popup.title
-      popup.dom.appendChild(title)
+    if (!value && value !== 0) {
+      node.style.display = 'none'
+      return
+    }
 
-      if (popup.text) {
-        const text = document.createElement('div')
-        text.setAttribute('id', 'text')
-        text.innerHTML = popup.text
-        popup.dom.appendChild(text)
-      }
+    node.style.display = ''
 
-      if (popup.small) {
-        const small = document.createElement('div')
-        small.setAttribute('id', 'small')
-        small.innerHTML = popup.small
-        popup.dom.appendChild(small)
-      }
-
-      if (popup.progress) {
-        const progress = document.createElement('progress')
-        progress.setAttribute('id', 'progress')
-        progress.value = popup.progress / 100
-        popup.dom.appendChild(progress)
-      }
-
-      this.shadow.appendChild(popup.dom)
+    if (name === 'progress') {
+      node.value = value / 100
+    } else if (node.innerHTML !== value) {
+      node.innerHTML = value
     }
   }
 
@@ -141,23 +132,6 @@ export default class UIWindowPopups extends HTMLElement {
     for (const e of this.shadow.querySelectorAll('*')) {
       if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
     }
-
-    setInterval(() => {
-      // remove and fade popups based on their remaining time
-      for (const popup of this.popups) {
-        if (popup.time + 4000 < Date.now()) {
-          // remove popup after 4 seconds
-          this.popups.splice(this.popups.indexOf(popup), 1)
-          this.render()
-        } else if (popup.time + 3000 < Date.now()) {
-          // start popup fading after 3 seconds
-          popup.dom.style.opacity = '0'
-        } else {
-          // keep every other popup visible
-          popup.dom.style.opacity = '1'
-        }
-      }
-    }, 100)
 
     // register for backend popups
     macaco.ipc.register('set-popup', (ev, title, text, small, progress) => {
