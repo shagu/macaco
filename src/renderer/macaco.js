@@ -132,8 +132,23 @@ macaco.events.register('set-collection-view', (ev) => {
   macaco.events.invoke('update-collection-view', view)
 })
 
+let filterTimer = 0
+
 macaco.events.register('set-filter', (ev, entry, value, state) => {
   macaco.filter.set(entry, value, state)
+
+  // a keystroke rebuilds the whole grid and the folder statistics, so wait for a pause.
+  // the filter state above is always current, only the rebuild is deferred
+  if (entry === 'text') {
+    clearTimeout(filterTimer)
+    filterTimer = setTimeout(() => {
+      macaco.events.invoke('update-filter', macaco.filter, entry)
+    }, 200)
+    return
+  }
+
+  // a tag change rebuilds right away and with the current text, a pending text rebuild is obsolete
+  clearTimeout(filterTimer)
   macaco.events.invoke('update-filter', macaco.filter, entry)
 })
 

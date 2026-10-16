@@ -3,6 +3,8 @@ class Filter {
 
   json = {}
 
+  query = ''
+
   rarity = [
     'common',
     'uncommon',
@@ -155,8 +157,9 @@ class Filter {
         value = value.replace(match[0], '')
       }
 
-      // add fulltext search attribute
+      // add fulltext search attribute, lowercase once instead of once per card
       this.json.text = value.trim()
+      this.query = this.json.text.toLowerCase()
     } else {
       this.json[entry] = this.json[entry] || []
 
@@ -182,26 +185,34 @@ class Filter {
 
   check (card) {
     // iterate over all attributes and break on mismatch
-    for (const [attribute, values] of Object.entries(this.json)) {
-      if (this.tags[attribute] && !this.tags[attribute](card, values)) {
+    for (const attribute in this.json) {
+      if (this.tags[attribute] && !this.tags[attribute](card, this.json[attribute])) {
         return false
       }
     }
 
-    let text = this.json.text || ''
-    text = text.toLowerCase()
+    // a tag only filter needs no haystack, building it would waste memory and time
+    if (!this.query) return true
 
     // perform fulltext search over the remaining card
-    if (card.name && card.name.toLowerCase().includes(text)) return true
-    if (!card.metadata.locales) return false
+    return this.haystack(card).includes(this.query)
+  }
 
-    for (const [, locale] of Object.entries(card.metadata.locales)) {
-      if (locale.name && locale.name.toString().toLowerCase().includes(text)) return true
-      if (locale.text && locale.text.toString().toLowerCase().includes(text)) return true
-      if (locale.type && locale.type.toString().toLowerCase().includes(text)) return true
+  // lowercase searchable text per card, a keystroke walks the whole collection
+  haystack (card) {
+    if (card._search !== undefined) return card._search
+
+    const parts = [card.name]
+    for (const [, locale] of Object.entries(card.metadata?.locales || {})) {
+      parts.push(locale.name, locale.text, locale.type)
     }
 
-    return false
+    const search = parts.filter(Boolean).join('\n').toLowerCase()
+
+    // non enumerable, cards are sent back over ipc and must not carry the cache
+    Object.defineProperty(card, '_search', { value: search, enumerable: false, configurable: true })
+
+    return search
   }
 
   view (db) {
