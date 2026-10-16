@@ -196,6 +196,8 @@ export default class UIWindowSidebarSingle extends HTMLElement {
 
   dom = {}
   folder = '.'
+  card = null
+  previewTimer = 0
 
   get_card = () => {
     return {
@@ -208,8 +210,21 @@ export default class UIWindowSidebarSingle extends HTMLElement {
     }
   }
 
+  // every keystroke would query the metadata and possibly download an image
+  preview = () => {
+    clearTimeout(this.previewTimer)
+    this.previewTimer = setTimeout(() => {
+      macaco.ipc.invoke('set-card-preview', this.get_card())
+    }, 250)
+  }
+
+  submit = () => {
+    clearTimeout(this.previewTimer)
+    macaco.ipc.invoke('add-update-card', this.get_card())
+  }
+
   set_card = (card) => {
-    this.card = card || {}
+    this.card = card || null
 
     if (card && card.metadata) {
       this.dom.image.src = card.preview || card.fsurl
@@ -293,11 +308,16 @@ export default class UIWindowSidebarSingle extends HTMLElement {
     })
 
     macaco.events.register('update-collection-selection', (ev, selection) => {
-      if (selection[0]) {
-        this.dom['edition-input'].value = selection[0].edition
-        this.dom['number-input'].value = selection[0].number
-        this.dom['language-input'].value = selection[0].language
-        this.dom['foil-input'].checked = selection[0].foil
+      // a rectangle drag fires this on every frame and the sidebar is hidden for
+      // multi selections, so only redraw when the shown card actually changed
+      const card = selection.length === 1 ? selection[0] : null
+      if (this.card === card) return
+
+      if (card) {
+        this.dom['edition-input'].value = card.edition
+        this.dom['number-input'].value = card.number
+        this.dom['language-input'].value = card.language
+        this.dom['foil-input'].checked = card.foil
         this.dom['add-card'].innerHTML = 'Update Card'
       } else {
         this.dom['edition-input'].value = ''
@@ -306,36 +326,36 @@ export default class UIWindowSidebarSingle extends HTMLElement {
         this.dom['add-card'].innerHTML = 'Add Card'
       }
 
-      this.set_card(selection[0])
+      this.set_card(card)
     })
 
     /* preview and new card */
     this.dom['edition-input'].onkeyup = (ev) => {
       if (ev.key === 'Enter') {
-        macaco.ipc.invoke('add-update-card', this.get_card())
+        this.submit()
       } else {
-        macaco.ipc.invoke('set-card-preview', this.get_card())
+        this.preview()
       }
     }
 
     this.dom['number-input'].onkeyup = (ev) => {
       if (ev.key === 'Enter') {
-        macaco.ipc.invoke('add-update-card', this.get_card())
+        this.submit()
       } else {
-        macaco.ipc.invoke('set-card-preview', this.get_card())
+        this.preview()
       }
     }
 
     this.dom['language-input'].onchange = (ev) => {
-      macaco.ipc.invoke('set-card-preview', this.get_card())
+      this.preview()
     }
 
     this.dom['foil-input'].onchange = (ev) => {
-      macaco.ipc.invoke('set-card-preview', this.get_card())
+      this.preview()
     }
 
     this.dom['add-card'].onclick = (ev) => {
-      macaco.ipc.invoke('add-update-card', this.get_card())
+      this.submit()
     }
 
     /* overlay */
