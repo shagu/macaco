@@ -4,6 +4,16 @@ const path = require('path')
 const stream = require('stream')
 const shared = require('./shared.js')
 
+// parallel downloads per queue
+const workers = 5
+
+// ms between request starts per queue, scryfall allows ten per second
+const pacing = 150
+
+// attempts after the first one, doubles the wait each time
+const retries = 3
+const backoff = 1000
+
 class Downloader {
   static processes = {}
 
@@ -58,7 +68,11 @@ class Downloader {
             .catch(settle)
         } else if (response.statusCode !== 200) {
           response.resume()
-          settle(new Error(`Request for ${info.url} failed with status ${response.statusCode}`))
+
+          const err = new Error(`Request for ${info.url} failed with status ${response.statusCode}`)
+          err.status = response.statusCode
+          err.retryAfter = parseInt(response.headers['retry-after'], 10)
+          settle(err)
         } else {
           info.size = parseInt(response.headers['content-length'], 10)
 
@@ -106,42 +120,102 @@ class Downloader {
 
       request.on('timeout', () => {
         // destroy with an error, so the error handler below settles the promise
-        request.destroy(new Error('Request timed out'))
+        const err = new Error('Request timed out')
+        err.retryable = true
+        request.destroy(err)
       })
 
-      request.on('error', settle)
+      request.on('error', (err) => {
+        err.retryable = true
+        settle(err)
+      })
 
       notify(info)
     })
   }
 
   async worker (process) {
-    try {
-      while (process.tasks[0]) {
-        const current = process.tasks.shift()
+    while (process.tasks[0]) {
+      const current = process.tasks.shift()
+      const key = `${current.url}\n${current.path}`
 
-        try {
-          await this.fetch(current.url, current.path, current.notify, current.force, current.queue)
-        } catch (err) {
-          // a single failure must not stop the queue or leave process.promise rejected
-          console.log(`Download of ${current.url} failed: ${err.message}`)
-        }
+      // two workers must never write the same file at once
+      if (process.running.has(key)) continue
+      process.running.add(key)
+
+      try {
+        // spread the request starts, parallel workers alone would hammer the api
+        const wait = process.next - Date.now()
+        process.next = Math.max(Date.now(), process.next) + pacing
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+
+        await this.attempt(current)
+      } catch (err) {
+        // a single failure must not stop the queue or leave process.promise rejected
+        process.failed += 1
+        console.log(`Download of ${current.url} failed: ${err.message}`)
+      } finally {
+        process.running.delete(key)
       }
-    } finally {
-      process.promise = null
     }
+  }
+
+  async attempt (task) {
+    for (let tries = 0; ; tries++) {
+      try {
+        return await this.fetch(task.url, task.path, task.notify, task.force, task.queue)
+      } catch (err) {
+        const transient = err.retryable || err.status === 429 || err.status >= 500 || err.code === 'ERR_STREAM_PREMATURE_CLOSE'
+        if (!transient || tries >= retries) throw err
+
+        // scryfall asks for a pause on 429, otherwise back off exponentially
+        const delay = Math.max(backoff * Math.pow(2, tries), (err.retryAfter || 0) * 1000)
+        await new Promise((resolve) => setTimeout(resolve, delay))
+      }
+    }
+  }
+
+  // keep up to workers busy, tasks arrive one by one while a drain is running
+  pump (process) {
+    while (process.active < workers && process.tasks[0]) {
+      process.active += 1
+
+      this.worker(process)
+        .catch((err) => console.log(`Download worker stopped: ${err.message}`))
+        .finally(() => {
+          process.active -= 1
+          this.pump(process)
+        })
+    }
+
+    if (process.active > 0 || process.tasks[0]) return
+
+    // nothing queued and nothing running, so the drain is done
+    const resolve = process.resolve
+    process.promise = null
+    process.resolve = null
+
+    // a missing image falls back to the card back, so say that something is missing
+    if (process.failed > 0) {
+      shared.popup('Downloading', `${process.failed} Downloads failed`, 'Reload the collection to try again', 100)
+      process.failed = 0
+    }
+
+    if (resolve) resolve()
   }
 
   async queue (url, path, notify, force, queueName) {
     // initialize empty process list by name
     if (!Downloader.processes[queueName]) {
-      Downloader.processes[queueName] = { count: 0, tasks: [] }
+      Downloader.processes[queueName] = {
+        tasks: [], running: new Set(), active: 0, promise: null, resolve: null, failed: 0, next: 0
+      }
     }
 
     const process = Downloader.processes[queueName]
 
-    // detect duplicate entries in queue
-    const duplicate = process.tasks.find((task) => {
+    // detect duplicate entries in queue and in flight
+    const duplicate = process.running.has(`${url}\n${path}`) || process.tasks.find((task) => {
       return task.url === url && task.path === path && task.force === force
     })
 
@@ -152,10 +226,12 @@ class Downloader {
       })
     }
 
-    // worker
+    // drain promise, resolved once nothing is queued or running anymore
     if (!process.promise) {
-      process.promise = this.worker(process)
+      process.promise = new Promise((resolve) => { process.resolve = resolve })
     }
+
+    this.pump(process)
 
     return process.promise
   }
