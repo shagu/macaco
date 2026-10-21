@@ -216,8 +216,8 @@ class Filter {
   }
 
   view (db) {
-    // abort on invalid data
-    if (!db) return false
+    // an unknown folder has no cards
+    if (!db) return []
 
     // always return unfiltered on empty strings
     const str = this.get('text')
