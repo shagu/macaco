@@ -2,7 +2,6 @@ const fs = require('fs')
 const filesystem = require('./filesystem.js')
 
 class TextFile {
-
   sort (a, b) {
     if ((a.edition || 0) !== (b.edition || 0)) {
       return a.edition < b.edition ? -1 : 1
@@ -16,7 +15,9 @@ class TextFile {
     let string = ''
 
     const duplicates = { }
-    const list = cards.sort(this.sort)
+
+    // sort a copy, the caller still owns the live collection array
+    const list = [...cards].sort(this.sort)
 
     // detect duplicates
     for (const card of list) {
