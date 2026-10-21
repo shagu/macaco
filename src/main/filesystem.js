@@ -209,7 +209,7 @@ class Filesystem {
       } else if (card.image) {
         /* write imagedata from json object to fsurl */
         shared.popup('Write Card', `[${identifier}]`)
-        const fd = fs.openSync(fsurl, 'a')
+        const fd = fs.openSync(fsurl, 'w')
         fs.writeSync(fd, card.image)
         fs.closeSync(fd)
 
