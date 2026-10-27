@@ -94,7 +94,7 @@ export default class UIWindowOverlay extends HTMLElement {
     this.classList = 'invisible'
 
     document.addEventListener('keydown', (event) => {
-      if (document.activeElement.tagName !== 'BODY') return
+      if (macaco.isTyping(event)) return
       if (event.code === 'Escape') this.hide()
     })
 

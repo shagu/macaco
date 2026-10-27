@@ -22,6 +22,14 @@ const macaco = {
 
   combine: 'id',
 
+  // shadow dom retargets activeElement to the host, so ask the event path
+  isTyping: (event) => {
+    return event.composedPath().some((element) => {
+      if (!element.tagName) return false
+      return ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || element.isContentEditable
+    })
+  },
+
   getLocale: (card, entry) => {
     // try requested language
     if (card.language && card.metadata?.locales?.[card.language]?.[entry]) {
