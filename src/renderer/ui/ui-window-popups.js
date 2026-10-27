@@ -44,10 +44,6 @@ export default class UIWindowPopups extends HTMLElement {
       transition: opacity 1s linear;
     }
 
-    #popup:hover {
-      visibility: 0;
-    }
-
     #title {
       font-weight: bold;
     }

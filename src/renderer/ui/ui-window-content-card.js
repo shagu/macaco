@@ -201,6 +201,8 @@ export default class UIWindowContentCard extends HTMLElement {
     UIWindowContentCard.observer.observe(this)
   }
 
+  dom = {}
+
   populate () {
     // abort here on missing card data
     if (!this.cards || !this.cards[0]) return
