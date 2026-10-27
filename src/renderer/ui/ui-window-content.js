@@ -125,6 +125,7 @@ export default class UIWindowContent extends HTMLElement {
     const rectStop = () => {
       document.removeEventListener('mousemove', rectMove)
       document.removeEventListener('mouseup', rectFinish)
+      window.removeEventListener('blur', rectFinish)
       rectHide()
       rect = null
       rectStart = null
@@ -133,6 +134,12 @@ export default class UIWindowContent extends HTMLElement {
 
     const rectMove = (ev) => {
       if (!rectStart) return
+
+      // a lost mouseup would leave the rectangle on screen
+      if (ev.buttons === 0) {
+        rectFinish()
+        return
+      }
 
       const pos = rectCoords(ev)
       if (!rectDrawn) {
@@ -192,8 +199,8 @@ export default class UIWindowContent extends HTMLElement {
     }
 
     document.addEventListener('keydown', (event) => {
-      /* ignore if any element or input has focus */
-      if (document.activeElement.tagName !== 'BODY') return
+      /* ignore while a text input owns the focus */
+      if (macaco.isTyping(event)) return
 
       /* escape cancels an active rectangle selection */
       if (event.code === 'Escape' && rectStart) {
@@ -257,6 +264,7 @@ export default class UIWindowContent extends HTMLElement {
       rectAnchor = macaco.collection.anchor
       document.addEventListener('mousemove', rectMove)
       document.addEventListener('mouseup', rectFinish)
+      window.addEventListener('blur', rectFinish)
     }
 
     this.dom.cards.onclick = (ev) => {
