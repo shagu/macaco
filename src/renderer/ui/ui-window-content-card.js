@@ -167,7 +167,13 @@ export default class UIWindowContentCard extends HTMLElement {
 
     let spacer = 0
     let count = 0
+    const seen = new Set()
     for (const card of macaco.collection.selection) {
+      // the grid shows one element per identity, so identical cards must not add a spacer
+      const id = macaco.identity(card)
+      if (seen.has(id)) continue
+      seen.add(id)
+
       if (card.fsurl && count <= 10) {
         const image = document.createElement('img')
         dragger.appendChild(image)

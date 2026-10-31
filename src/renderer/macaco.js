@@ -22,6 +22,13 @@ const macaco = {
 
   combine: 'id',
 
+  // the grid groups identical cards under this key, one card element per identity
+  identity: (card) => {
+    if (macaco.combine === 'id') return `[${card.edition}.${card.number}.${card.language}${card.foil ? '.f' : ''}]`
+    if (macaco.combine === 'name' && card.metadata) return `[${card.metadata.name}]`
+    return `${card.fsurl}`
+  },
+
   // shadow dom retargets activeElement to the host, so ask the event path
   isTyping: (event) => {
     return event.composedPath().some((element) => {
@@ -101,12 +108,7 @@ macaco.events.register('set-collection-view', (ev) => {
   // scan for card duplicates
   const duplicates = { }
   for (const card of files) {
-    let id = `${card.fsurl}`
-    if (macaco.combine === 'id') {
-      id = `[${card.edition}.${card.number}.${card.language}${card.foil ? '.f' : ''}]`
-    } else if (macaco.combine === 'name' && card.metadata) {
-      id = `[${card.metadata.name}]`
-    }
+    const id = macaco.identity(card)
 
     if (!duplicates[id]) {
       duplicates[id] = [card]
