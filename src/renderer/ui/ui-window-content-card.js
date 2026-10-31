@@ -172,7 +172,10 @@ export default class UIWindowContentCard extends HTMLElement {
         const image = document.createElement('img')
         dragger.appendChild(image)
 
+        // same url as the grid, so the browser paints the already decoded image
         image.src = card.fsurl
+        if (card.mtime) image.src += '?d=' + card.mtime
+
         image.style = `
           position: absolute;
           margin: ${spacer}px 0px;
