@@ -4,7 +4,7 @@ const path = require('path')
 const queue = require('./queue.js')
 const shared = require('./shared.js')
 const downloader = require('./downloader.js')
-const { Jimp, BlendMode } = require('jimp')
+const { nativeImage } = require('electron')
 
 class Filesystem {
   identifier (card) {
@@ -59,26 +59,41 @@ class Filesystem {
     fs.mkdirSync(imagesDir, { recursive: true })
 
     if (card.foil) {
-      const imgdata = await Jimp.read(artwork)
-
-      const foilDev = path.join(__dirname, '..', '..', 'assets', 'cards', 'foil.png')
-      const foilProd = path.join(process.resourcesPath, '..', '..', 'assets', 'cards', 'foil.png')
-      let foil = await Jimp.read(fs.existsSync(foilDev) ? foilDev : foilProd)
-
-      foil = foil.resize({ w: imgdata.bitmap.width, h: imgdata.bitmap.height })
-
-      imgdata.composite(foil, 0, 0, {
-        mode: BlendMode.SRC_OVER,
-        opacityDest: 1,
-        opacitySource: 0.4
-      })
-
-      await imgdata.write(file)
+      fs.writeFileSync(file, this.foil(artwork))
     } else if (artwork !== file) {
       fs.copyFileSync(artwork, file)
     }
 
     return file
+  }
+
+  // blend the foil overlay onto the card, nativeImage decodes and encodes faster than a pixel library
+  foil (artwork) {
+    const foilDev = path.join(__dirname, '..', '..', 'assets', 'cards', 'foil.png')
+    const foilProd = path.join(process.resourcesPath, '..', '..', 'assets', 'cards', 'foil.png')
+
+    const base = nativeImage.createFromPath(artwork)
+    if (base.isEmpty()) throw new Error(`Could not read image ${artwork}`)
+
+    const size = base.getSize()
+    const overlay = nativeImage.createFromPath(fs.existsSync(foilDev) ? foilDev : foilProd)
+      .resize({ width: size.width, height: size.height })
+
+    const bottom = base.toBitmap()
+    const top = overlay.toBitmap()
+
+    if (top.length !== bottom.length) throw new Error(`Foil overlay does not match ${artwork}`)
+
+    for (let i = 0; i < bottom.length; i += 4) {
+      // nativeImage bitmaps are premultiplied, so the opacity scales color and alpha alike
+      const alpha = top[i + 3] / 255 * 0.4
+
+      bottom[i] = Math.round(bottom[i] * (1 - alpha) + top[i] * 0.4)
+      bottom[i + 1] = Math.round(bottom[i + 1] * (1 - alpha) + top[i + 1] * 0.4)
+      bottom[i + 2] = Math.round(bottom[i + 2] * (1 - alpha) + top[i + 2] * 0.4)
+    }
+
+    return nativeImage.createFromBitmap(bottom, { width: size.width, height: size.height }).toJPEG(95)
   }
 
   notifier (info, card, preview) {
