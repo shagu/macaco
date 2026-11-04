@@ -2,17 +2,7 @@ import { html, css } from '../widgets/m-template.js'
 
 export default class UIWindowContentCard extends HTMLElement {
   static shadow = null
-  // load a band around the viewport and drop the image again once a card leaves it,
-  // otherwise every card scrolled through keeps its decoded bitmap in memory
-  static observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.populate()
-      } else {
-        entry.target.release()
-      }
-    })
-  }, { rootMargin: '600px 0px' })
+  static observer = null
 
   static template = html`
   `
@@ -28,8 +18,6 @@ export default class UIWindowContentCard extends HTMLElement {
       border: 1px rgba(0,0,0,0) solid;
       position: relative;
       z-index: 1;
-      opacity: 0;
-      transition: opacity 0.25s ease-in;
     }
 
     :host(:hover) {
@@ -58,9 +46,18 @@ export default class UIWindowContentCard extends HTMLElement {
       width: 100%;
     }
 
-    #image {
+    #frame {
       width: 128px;
       height: 176px;
+      outline: 1px var(--border-normal) solid;
+    }
+
+    #image {
+      display: block;
+      width: 128px;
+      height: 176px;
+      opacity: 0;
+      transition: opacity 0.12s ease-in;
     }
 
     #price {
@@ -206,14 +203,36 @@ export default class UIWindowContentCard extends HTMLElement {
   }
 
   disconnectedCallback () {
-    UIWindowContentCard.observer.unobserve(this)
+    if (UIWindowContentCard.observer) UIWindowContentCard.observer.unobserve(this)
   }
 
   connectedCallback () {
+    const observer = UIWindowContentCard.observer
+
+    if (observer) {
+      observer.observe(this)
+      return
+    }
+
+    // the cards scroll inside their shadow host, so that host must be the observer
+    // root, a rootMargin on the viewport is clipped away by the scroll container
+    const root = this.getRootNode().host
+
+    UIWindowContentCard.observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.populate()
+        } else {
+          entry.target.release()
+        }
+      })
+    }, { root, rootMargin: '2000px 0px' })
+
     UIWindowContentCard.observer.observe(this)
   }
 
   dom = {}
+  frame = null
   image = null
   populated = false
 
@@ -283,28 +302,34 @@ export default class UIWindowContentCard extends HTMLElement {
     this.render()
   }
 
-  // the image is dropped when a card leaves the viewport, so it is added here
+  // the artwork is dropped when a card leaves the viewport, so it is added here
   render () {
-    if (this.image) return
+    if (this.frame) return
 
     const card = this.cards[0]
+    const frame = document.createElement('div')
+    frame.setAttribute('id', 'frame')
+
     const image = document.createElement('img')
     image.setAttribute('id', 'image')
 
     image.src = card.fsurl
     if (card.mtime) image.src += '?d=' + card.mtime
 
-    this.image = image
-    this.shadow.insertBefore(image, this.shadow.firstChild)
+    // fade only the artwork, the frame stays visible while scrolling
+    image.addEventListener('load', () => { image.style.opacity = 1 }, { once: true })
 
-    // make it visible
-    this.style.opacity = 1
+    frame.appendChild(image)
+    this.frame = frame
+    this.image = image
+    this.shadow.insertBefore(frame, this.shadow.firstChild)
   }
 
   release () {
-    if (!this.image) return
+    if (!this.frame) return
 
-    this.image.remove()
+    this.frame.remove()
+    this.frame = null
     this.image = null
   }
 
