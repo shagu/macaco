@@ -2,14 +2,17 @@ import { html, css } from '../widgets/m-template.js'
 
 export default class UIWindowContentCard extends HTMLElement {
   static shadow = null
-  static observer = new IntersectionObserver((entries, observer) => {
+  // load a band around the viewport and drop the image again once a card leaves it,
+  // otherwise every card scrolled through keeps its decoded bitmap in memory
+  static observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.populate()
-        observer.unobserve(entry.target)
+      } else {
+        entry.target.release()
       }
     })
-  })
+  }, { rootMargin: '600px 0px' })
 
   static template = html`
   `
@@ -211,10 +214,17 @@ export default class UIWindowContentCard extends HTMLElement {
   }
 
   dom = {}
+  image = null
+  populated = false
 
   populate () {
     // abort here on missing card data
     if (!this.cards || !this.cards[0]) return
+
+    if (this.populated) {
+      this.render()
+      return
+    }
 
     // set basics
     this.setAttribute('draggable', true)
@@ -224,14 +234,6 @@ export default class UIWindowContentCard extends HTMLElement {
     // attach meta information
     const card = this.cards[0]
     const amount = this.cards.length
-
-    const image = document.createElement('img')
-    image.setAttribute('id', 'image')
-
-    image.src = card.fsurl
-    if (card.mtime) image.src += '?d=' + card.mtime
-
-    this.shadow.appendChild(image)
 
     const title = document.createElement('div')
     title.setAttribute('id', 'title')
@@ -277,8 +279,33 @@ export default class UIWindowContentCard extends HTMLElement {
 
     this.shadow.appendChild(price)
 
+    this.populated = true
+    this.render()
+  }
+
+  // the image is dropped when a card leaves the viewport, so it is added here
+  render () {
+    if (this.image) return
+
+    const card = this.cards[0]
+    const image = document.createElement('img')
+    image.setAttribute('id', 'image')
+
+    image.src = card.fsurl
+    if (card.mtime) image.src += '?d=' + card.mtime
+
+    this.image = image
+    this.shadow.insertBefore(image, this.shadow.firstChild)
+
     // make it visible
     this.style.opacity = 1
+  }
+
+  release () {
+    if (!this.image) return
+
+    this.image.remove()
+    this.image = null
   }
 
   constructor () {
