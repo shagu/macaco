@@ -84,8 +84,7 @@ export default class UIWindowSidebarMulti extends HTMLElement {
       const merged = {}
 
       for (const card of selection) {
-        let id = `[${card.edition}.${card.number}.${card.language}${card.foil ? '.f' : ''}]`
-        if (macaco.combine === 'name' && card.metadata && card.metadata.name) { id = `${card.metadata.name}` }
+        const id = macaco.identity(card)
 
         if (merged[id]) {
           merged[id].push(card)

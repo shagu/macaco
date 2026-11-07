@@ -5,6 +5,7 @@ const zlib = require('zlib')
 
 const shared = require('./shared.js')
 const downloader = require('./downloader.js')
+const cardutil = require('../shared/card.js')
 
 const languages = {
   'Ancient Greek': 'grc',
@@ -173,12 +174,8 @@ class Metadata {
         delete metadata.locales[language]
       }
 
-      // add best price shortcut
-      metadata.price = 0
-      if (metadata.prices) {
-        metadata.price = metadata.prices[2] || metadata.prices[0]
-        if (data.foil) metadata.price = metadata.prices[3] || metadata.prices[1]
-      }
+      // add best price shortcut, the card itself knows whether it is a foil copy
+      metadata.price = cardutil.price(metadata.prices, card.foil)
 
       // add localized card name
       if (metadata.locales[card.language] && metadata.locales[card.language].name) {

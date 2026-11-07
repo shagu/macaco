@@ -4,13 +4,12 @@ const path = require('path')
 const queue = require('./queue.js')
 const shared = require('./shared.js')
 const downloader = require('./downloader.js')
+const cardutil = require('../shared/card.js')
 const { nativeImage } = require('electron')
 
 class Filesystem {
   identifier (card) {
-    let id = `${card.edition}.${card.number}.${card.language}`
-    id = card.foil ? `${id}.f` : id
-    return id
+    return cardutil.identifier(card)
   }
 
   async filename (card) {
@@ -47,10 +46,10 @@ class Filesystem {
       return this.backside()
     }
 
-    const fileHQ = path.join(shared.userdir, 'images', `full_[${card.edition}.${card.number}.${card.language}${card.foil ? '.f' : ''}].jpg`)
+    const fileHQ = path.join(shared.userdir, 'images', `full_[${this.identifier(card)}].jpg`)
     if (fs.existsSync(fileHQ)) return fileHQ
 
-    const file = path.join(shared.userdir, 'images', `${preview ? 'preview' : 'full'}_[${card.edition}.${card.number}.${card.language}${card.foil ? '.f' : ''}].jpg`)
+    const file = path.join(shared.userdir, 'images', `${preview ? 'preview' : 'full'}_[${this.identifier(card)}].jpg`)
     if (fs.existsSync(file)) return file
 
     const [artwork] = await this.artwork(card, preview)

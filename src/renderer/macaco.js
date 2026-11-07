@@ -11,6 +11,9 @@ const macaco = {
   events:
     require('./events.js'),
 
+  cards:
+    require('../shared/card.js'),
+
   collection: {
     path: '',
     contents: {},
@@ -24,9 +27,7 @@ const macaco = {
 
   // the grid groups identical cards under this key, one card element per identity
   identity: (card) => {
-    if (macaco.combine === 'id') return `[${card.edition}.${card.number}.${card.language}${card.foil ? '.f' : ''}]`
-    if (macaco.combine === 'name' && card.metadata) return `[${card.metadata.name}]`
-    return `${card.fsurl}`
+    return macaco.cards.identity(card, macaco.combine)
   },
 
   // shadow dom retargets activeElement to the host, so ask the event path

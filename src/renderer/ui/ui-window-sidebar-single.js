@@ -247,17 +247,14 @@ export default class UIWindowSidebarSingle extends HTMLElement {
       `
 
       if (card.metadata.prices) {
-        const cm = card.foil ? card.metadata.prices[3] : card.metadata.prices[2]
-        const ck = card.foil ? card.metadata.prices[1] : card.metadata.prices[0]
-
-        const cmColor = cm >= 10.0 ? '#f22' : cm >= 5.0 ? '#f62' : cm >= 1.0 ? '#fa2' : 'var(--font-normal)'
-        const ckColor = ck >= 10.0 ? '#f22' : ck >= 5.0 ? '#f62' : ck >= 1.0 ? '#fa2' : 'var(--font-normal)'
+        const cm = macaco.cards.cardmarket(card.metadata.prices, card.foil)
+        const ck = macaco.cards.cardkingdom(card.metadata.prices, card.foil)
 
         this.dom['price-cm-value'].innerHTML = `${cm.toFixed(2)} €`
-        this.dom['price-cm-value'].style.color = cmColor
+        this.dom['price-cm-value'].style.color = macaco.cards.priceColor(cm) || 'var(--font-normal)'
 
         this.dom['price-ck-value'].innerHTML = `${ck.toFixed(2)} $`
-        this.dom['price-ck-value'].style.color = ckColor
+        this.dom['price-ck-value'].style.color = macaco.cards.priceColor(ck) || 'var(--font-normal)'
       } else {
         this.dom['price-cm-value'].innerHTML = 'N/A'
         this.dom['price-cm-value'].style.color = 'var(--font-normal)'
