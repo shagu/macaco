@@ -1,3 +1,4 @@
+const fs = require('fs')
 const path = require('path')
 const electron = require('electron')
 
@@ -31,6 +32,25 @@ electron.app.whenReady().then(async () => {
   // setup content
   window.setMenu(null)
   window.loadFile(path.join(rootdir, 'src', 'renderer', 'window.html'))
+
+  // open the collection path given on the command line, skip flags and the app path itself
+  const args = process.argv.slice(1)
+    .filter((arg) => !arg.startsWith('-'))
+    .map((arg) => path.resolve(arg))
+    .filter((arg) => arg !== rootdir)
+
+  const target = args[0]
+
+  if (target) {
+    window.webContents.once('did-finish-load', () => {
+      if (!fs.existsSync(target)) {
+        console.error(`Collection folder not found: ${target}`)
+        return
+      }
+
+      ipc.setCollection(null, target).catch((err) => console.error(`Could not open ${target}: ${err.message}`))
+    })
+  }
 
   // debug console
   if (process.env.DEV) {

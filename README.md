@@ -27,6 +27,14 @@ Files are provided on the **[Release & Download Page](https://github.com/shagu/m
 * **MacOS** as Apple Disk Image *(macaco-X.X.X-mac.dmg)*
 * **Windows** as portable Executable *(macaco-X.X.X-win.exe)*
 
+## Usage
+
+Pass a collection folder to open it directly on start:
+
+```bash
+macaco /path/to/collection
+```
+
 ## Development
 
 ### Prerequisites
