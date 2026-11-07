@@ -13,6 +13,7 @@ export default class UIWindow extends HTMLElement {
 
     <!-- Overlays -->
     <ui-window-menu></ui-window-menu>
+    <ui-window-context></ui-window-context>
     <ui-window-overlay></ui-window-overlay>
     <ui-window-popups></ui-window-popups>
   `

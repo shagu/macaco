@@ -129,6 +129,27 @@ export default class UIWindowContentCard extends HTMLElement {
     macaco.events.invoke('update-collection-selection', macaco.collection.selection)
   }
 
+  static contextmenu (ev) {
+    ev.preventDefault()
+    ev.stopPropagation()
+
+    const card = this.cards[0]
+    if (!card) return
+
+    // right clicking inside a selection keeps it, otherwise select this card
+    if (!macaco.collection.selection.includes(card)) {
+      macaco.collection.anchor = this
+      this.selector(false)
+    }
+
+    macaco.events.invoke('set-context-menu', {
+      x: ev.clientX,
+      y: ev.clientY,
+      cards: [...macaco.collection.selection],
+      image: card.mtime ? `${card.fsurl}?d=${card.mtime}` : card.fsurl
+    })
+  }
+
   static click (ev) {
     // shift+click extends the selection from the anchor
     if (ev.shiftKey && macaco.collection.anchor) {
@@ -249,6 +270,7 @@ export default class UIWindowContentCard extends HTMLElement {
     this.setAttribute('draggable', true)
     this.ondragstart = UIWindowContentCard.dragstart
     this.onclick = UIWindowContentCard.click
+    this.oncontextmenu = UIWindowContentCard.contextmenu
 
     // attach meta information
     const card = this.cards[0]
