@@ -48,6 +48,14 @@ class Collection {
     }
   }
 
+  // discard cached images of the given cards and fetch them again
+  async reloadImages (cards) {
+    for (const card of cards) {
+      filesystem.clearImage(card)
+      await this.write(card, false)
+    }
+  }
+
   async metadata (force) {
     await metadata.reload(force)
     await this.set(this.folder)

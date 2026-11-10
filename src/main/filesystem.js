@@ -40,6 +40,22 @@ class Filesystem {
     return image
   }
 
+  // cache files of a card, full and preview variant
+  cachePaths (card) {
+    const dir = path.join(shared.userdir, 'images')
+    const id = this.identifier(card)
+
+    return [
+      path.join(dir, `full_[${id}].jpg`),
+      path.join(dir, `preview_[${id}].jpg`)
+    ]
+  }
+
+  // drop the cached images, so the next image() call fetches them again
+  clearImage (card) {
+    for (const file of this.cachePaths(card)) fs.rmSync(file, { force: true })
+  }
+
   async image (card, preview) {
     // do not go into previews without metadata
     if (preview && Object.keys(card.metadata).length === 0) {

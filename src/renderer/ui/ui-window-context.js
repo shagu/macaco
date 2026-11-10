@@ -70,6 +70,7 @@ export default class UIWindowContext extends HTMLElement {
     const plural = cards.length > 1 ? 's' : ''
 
     this.entry('Open Image', () => macaco.events.invoke('set-overlay-image', state.image))
+    this.entry(`Reload Image${plural}`, () => macaco.ipc.invoke('reload-images', cards))
     this.entry('Move to Folder', () => this.folders(), false)
     this.entry(`Delete ${cards.length} Card${plural}`, () => this.remove(cards))
 

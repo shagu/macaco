@@ -116,6 +116,11 @@ class Ipc {
     shared.window.webContents.send('update-card-preview', previewCard, previewCard)
   }
 
+  async reloadImages (event, cards, ...args) {
+    await collection.reloadImages(cards)
+    shared.window.webContents.send('update-collection', collection.folder, collection.collection)
+  }
+
   async createNewFolder (event, folder, ...args) {
     await collection.mkdir(folder)
     shared.window.webContents.send('update-collection', collection.folder, collection.collection, [folder])
@@ -194,6 +199,7 @@ class Ipc {
     electron.ipcMain.handle('set-card-preview', this.setCardPreview)
     electron.ipcMain.handle('set-card-folder', this.setCardFolder)
 
+    electron.ipcMain.handle('reload-images', this.reloadImages)
     electron.ipcMain.handle('delete-card', this.deleteCard)
     electron.ipcMain.handle('add-update-card', this.addUpdateCard)
     electron.ipcMain.handle('create-new-folder', this.createNewFolder)
