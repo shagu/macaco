@@ -112,6 +112,10 @@ export default class UIWindowOverlay extends HTMLElement {
     macaco.events.register('set-overlay-draw', (ev, cards) => {
       this.set('draw', cards)
     })
+
+    macaco.events.register('set-overlay-settings', (ev) => {
+      this.set('settings', true)
+    })
   }
 }
 

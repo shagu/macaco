@@ -26,25 +26,7 @@ export default class UIWindowSidebarSingle extends HTMLElement {
       <m-grid horizontal=1>
         <div class="left" id="language-label">Language:</div>
         <div class="right">
-          <select id="language-input" name="language">
-            <option value="grc">Ancient Greek</option>
-            <option value="ar">Arabic</option>
-            <option value="cs">Chinese Simplified</option>
-            <option value="ct">Chinese Traditional</option>
-            <option value="en">English</option>
-            <option value="fr">French</option>
-            <option value="de" selected="selected">German</option>
-            <option value="he">Hebrew</option>
-            <option value="it">Italian</option>
-            <option value="jp">Japanese</option>
-            <option value="kr">Korean</option>
-            <option value="la">Latin</option>
-            <option value="ph">Phyrexian</option>
-            <option value="pt">Portuguese (Brazil)</option>
-            <option value="ru">Russian</option>
-            <option value="sa">Sanskrit</option>
-            <option value="sp">Spanish</option>
-          </select>
+          <select id="language-input" name="language"></select>
         </div>
       </m-grid>
 
@@ -293,6 +275,21 @@ export default class UIWindowSidebarSingle extends HTMLElement {
     for (const e of this.shadow.querySelectorAll('*')) {
       if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
     }
+
+    // language list comes from the shared module, the settings dialog uses the same
+    for (const language of macaco.languages) {
+      const option = document.createElement('option')
+      option.value = language.code
+      option.text = language.name
+      this.dom['language-input'].appendChild(option)
+    }
+
+    this.dom['language-input'].value = macaco.settings.language
+
+    // the default only applies while no card is selected
+    macaco.events.register('update-settings', (ev, settings) => {
+      if (macaco.collection.selection.length === 0) this.dom['language-input'].value = settings.language
+    })
 
     macaco.events.register('update-collection-folder', (ev, folder) => {
       this.folder = folder

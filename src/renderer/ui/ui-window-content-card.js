@@ -297,10 +297,11 @@ export default class UIWindowContentCard extends HTMLElement {
     const price = document.createElement('div')
     price.setAttribute('id', 'price')
 
-    const worth = card.metadata && card.metadata.prices ? macaco.cards.price(card.metadata.prices, card.foil) : null
+    const currency = macaco.settings.currency
+    const worth = card.metadata && card.metadata.prices ? macaco.cards.price(card.metadata.prices, card.foil, currency) : null
 
     if (worth !== null) {
-      price.innerHTML = `${worth.toFixed(2)}€`
+      price.innerHTML = `${worth.toFixed(2)}${macaco.cards.symbol(currency)}`
       price.style.color = macaco.cards.priceColor(worth) || '#fff'
     } else {
       price.innerHTML = 'N/A'

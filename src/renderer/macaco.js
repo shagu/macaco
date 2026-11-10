@@ -14,6 +14,15 @@ const macaco = {
   cards:
     require('../shared/card.js'),
 
+  languages:
+    require('../shared/languages.js'),
+
+  settings: {
+    path: '',
+    language: 'de',
+    currency: 'eur'
+  },
+
   collection: {
     path: '',
     contents: {},

@@ -21,10 +21,13 @@ const cardmarket = (prices, foil) => {
   return (prices || [])[foil ? 3 : 2] || 0
 }
 
-// cardmarket is quoted in euro and preferred, cardkingdom is quoted in dollar
-const price = (prices, foil) => {
+// cardmarket is quoted in euro, cardkingdom in dollar, the currency picks the primary one
+const price = (prices, foil, currency) => {
+  if (currency === 'usd') return cardkingdom(prices, foil) || cardmarket(prices, foil)
   return cardmarket(prices, foil) || cardkingdom(prices, foil)
 }
+
+const symbol = (currency) => currency === 'usd' ? '$' : '€'
 
 // shared thresholds, null means the caller picks its own base colour
 const priceColor = (value) => {
@@ -34,4 +37,4 @@ const priceColor = (value) => {
   return null
 }
 
-module.exports = { identifier, identity, cardkingdom, cardmarket, price, priceColor }
+module.exports = { identifier, identity, cardkingdom, cardmarket, price, priceColor, symbol }

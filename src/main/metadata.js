@@ -5,27 +5,13 @@ const zlib = require('zlib')
 
 const shared = require('./shared.js')
 const downloader = require('./downloader.js')
+const settings = require('./settings.js')
 const cardutil = require('../shared/card.js')
 
-const languages = {
-  'Ancient Greek': 'grc',
-  Arabic: 'ar',
-  'Chinese Simplified': 'cs',
-  'Chinese Traditional': 'ct',
-  English: 'en',
-  French: 'fr',
-  German: 'de',
-  Hebrew: 'he',
-  Italian: 'it',
-  Japanese: 'jp',
-  Korean: 'kr',
-  Latin: 'la',
-  Phyrexian: 'ph',
-  'Portuguese (Brazil)': 'pt',
-  Russian: 'ru',
-  Sanskrit: 'sa',
-  Spanish: 'sp'
-}
+const languages = require('../shared/languages.js').reduce((map, entry) => {
+  map[entry.name] = entry.code
+  return map
+}, {})
 
 const MAX_RETRIES = 3
 
@@ -175,7 +161,7 @@ class Metadata {
       }
 
       // add best price shortcut, the card itself knows whether it is a foil copy
-      metadata.price = cardutil.price(metadata.prices, card.foil)
+      metadata.price = cardutil.price(metadata.prices, card.foil, settings.read().currency)
 
       // add localized card name
       if (metadata.locales[card.language] && metadata.locales[card.language].name) {

@@ -20,6 +20,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // ipc-invoke: store ipc function on all triggers
   macaco.ipc.invoke = (ev, ...args) => {
-    ipcRenderer.invoke(ev, ...args)
+    return ipcRenderer.invoke(ev, ...args)
   }
 })

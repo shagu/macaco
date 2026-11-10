@@ -222,12 +222,12 @@ export default class UIWindowMenuStatistics extends HTMLElement {
       const total = this.shadow.getElementById('price-total')
       total.innerHTML = `
         <div class=label>Total</div>
-        <div class=content>${stats.price.sum ? stats.price.sum.toFixed(2) : 'N/A'}€</div>
+        <div class=content>${stats.price.sum ? stats.price.sum.toFixed(2) : 'N/A'}${macaco.cards.symbol(macaco.settings.currency)}</div>
       `
       const average = this.shadow.getElementById('price-average')
       average.innerHTML = `
         <div class=label>Average</div>
-        <div class=content>${stats.price.avg ? stats.price.avg.toFixed(2) : 'N/A'}€</div>
+        <div class=content>${stats.price.avg ? stats.price.avg.toFixed(2) : 'N/A'}${macaco.cards.symbol(macaco.settings.currency)}</div>
       `
     }
   }

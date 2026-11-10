@@ -3,6 +3,7 @@ const path = require('path')
 const electron = require('electron')
 
 const shared = require('./shared.js')
+const settings = require('./settings.js')
 const ipc = require('./ipc.js')
 
 electron.app.whenReady().then(async () => {
@@ -33,13 +34,14 @@ electron.app.whenReady().then(async () => {
   window.setMenu(null)
   window.loadFile(path.join(rootdir, 'src', 'renderer', 'window.html'))
 
-  // open the collection path given on the command line, skip flags and the app path itself
+  // open the collection path given on the command line or the last one used,
+  // skip flags and the app path itself
   const args = process.argv.slice(1)
     .filter((arg) => !arg.startsWith('-'))
     .map((arg) => path.resolve(arg))
     .filter((arg) => arg !== rootdir)
 
-  const target = args[0]
+  const target = args[0] || settings.read().path
 
   if (target) {
     window.webContents.once('did-finish-load', () => {

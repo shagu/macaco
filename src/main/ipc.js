@@ -1,6 +1,7 @@
 const electron = require('electron')
 const shared = require('./shared.js')
 const collection = require('./collection.js')
+const settings = require('./settings.js')
 
 let maximized = false
 
@@ -32,8 +33,29 @@ class Ipc {
     // reload collection
     await collection.set(folder)
 
+    // remember it for the next start
+    settings.write({ ...settings.read(), path: collection.folder })
+
     // notify frontend
     shared.window.webContents.send('update-collection', collection.folder, collection.collection)
+  }
+
+  async getSettings (event, ...args) {
+    return settings.read()
+  }
+
+  async setSettings (event, values, ...args) {
+    // the collection path is owned by setCollection, the dialog only edits the rest
+    const current = settings.read()
+    const updated = settings.write({ ...current, language: values.language, currency: values.currency })
+
+    // the primary currency and the default language apply to every card
+    if (collection.folder) {
+      await collection.set(collection.folder, true)
+      shared.window.webContents.send('update-collection', collection.folder, collection.collection)
+    }
+
+    return updated
   }
 
   async reloadCollection (event, ...args) {
@@ -178,6 +200,9 @@ class Ipc {
 
     electron.ipcMain.handle('import-textfile', this.importTextFile)
     electron.ipcMain.handle('export-textfile', this.exportTextFile)
+
+    electron.ipcMain.handle('get-settings', this.getSettings)
+    electron.ipcMain.handle('set-settings', this.setSettings)
   }
 }
 
