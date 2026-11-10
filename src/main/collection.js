@@ -48,6 +48,23 @@ class Collection {
     }
   }
 
+  // cached images, flagged whether the loaded collection references them
+  cacheEntries () {
+    const used = new Set()
+
+    for (const cards of Object.values(this.collection)) {
+      for (const card of cards) used.add(filesystem.identifier(card))
+    }
+
+    return filesystem.cacheList()
+      .map((entry) => ({ ...entry, used: used.has(entry.identifier) }))
+      .sort((a, b) => a.identifier.localeCompare(b.identifier))
+  }
+
+  cacheDelete (names) {
+    for (const name of names) filesystem.cacheRemove(name)
+  }
+
   // discard cached images of the given cards and fetch them again
   async reloadImages (cards) {
     for (const card of cards) {

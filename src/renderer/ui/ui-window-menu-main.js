@@ -8,6 +8,7 @@ export default class UIWindowMenuMain extends HTMLElement {
     <m-button id="importDelver" disabled>Import DelverLens Backup</m-button>
     <m-button id="importTextFile" disabled>Import Text File</m-button>
     <m-button id="exportTextFile" disabled>Export Text File</m-button>
+    <m-button id="cache">Image Cache</m-button>
     <m-button id="settings">Settings</m-button>
   `
 
@@ -46,6 +47,11 @@ export default class UIWindowMenuMain extends HTMLElement {
 
     for (const e of this.shadow.querySelectorAll('*')) {
       if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
+    }
+
+    this.dom.cache.onclick = (e) => {
+      macaco.events.invoke('set-overlay-cache')
+      e.stopPropagation()
     }
 
     this.dom.settings.onclick = (e) => {

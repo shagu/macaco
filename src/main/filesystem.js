@@ -51,6 +51,35 @@ class Filesystem {
     ]
   }
 
+  // cached images with their kind and identifier
+  cacheList () {
+    const dir = path.join(shared.userdir, 'images')
+    if (!fs.existsSync(dir)) return []
+
+    const entries = []
+
+    for (const name of fs.readdirSync(dir)) {
+      const match = name.match(/^(full|preview)_\[(.+)\]\.jpg$/)
+      if (!match) continue
+
+      entries.push({
+        name,
+        kind: match[1],
+        identifier: match[2],
+        size: fs.statSync(path.join(dir, name)).size
+      })
+    }
+
+    return entries
+  }
+
+  // only touch files that follow the cache naming scheme
+  cacheRemove (name) {
+    if (!/^(full|preview)_\[[^\]]+\]\.jpg$/.test(name)) return
+
+    fs.rmSync(path.join(shared.userdir, 'images', name), { force: true })
+  }
+
   // drop the cached images, so the next image() call fetches them again
   clearImage (card) {
     for (const file of this.cachePaths(card)) fs.rmSync(file, { force: true })

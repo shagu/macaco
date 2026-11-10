@@ -116,6 +116,15 @@ class Ipc {
     shared.window.webContents.send('update-card-preview', previewCard, previewCard)
   }
 
+  async cacheList (event, ...args) {
+    return collection.cacheEntries()
+  }
+
+  async cacheDelete (event, names, ...args) {
+    collection.cacheDelete(names)
+    return collection.cacheEntries()
+  }
+
   async reloadImages (event, cards, ...args) {
     await collection.reloadImages(cards)
     shared.window.webContents.send('update-collection', collection.folder, collection.collection)
@@ -199,6 +208,8 @@ class Ipc {
     electron.ipcMain.handle('set-card-preview', this.setCardPreview)
     electron.ipcMain.handle('set-card-folder', this.setCardFolder)
 
+    electron.ipcMain.handle('cache-list', this.cacheList)
+    electron.ipcMain.handle('cache-delete', this.cacheDelete)
     electron.ipcMain.handle('reload-images', this.reloadImages)
     electron.ipcMain.handle('delete-card', this.deleteCard)
     electron.ipcMain.handle('add-update-card', this.addUpdateCard)
