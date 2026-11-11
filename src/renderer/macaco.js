@@ -5,6 +5,13 @@ const macaco = {
   filter:
     require('./filter.js'),
 
+  /* the set browser keeps its own filter, so switching modes does not leak criteria */
+  collectionFilter:
+    require('./filter.js'),
+
+  setsFilter:
+    new (require('./filter.js').constructor)(),
+
   statistics:
     require('./statistics.js'),
 
@@ -13,6 +20,9 @@ const macaco = {
 
   cards:
     require('../shared/card.js'),
+
+  sets:
+    require('./sets.js'),
 
   languages:
     require('../shared/languages.js'),
@@ -33,6 +43,8 @@ const macaco = {
   },
 
   combine: 'id',
+
+  mode: 'collection',
 
   // the grid groups identical cards under this key, one card element per identity
   identity: (card) => {
@@ -113,7 +125,10 @@ macaco.events.register('set-collection-selection', (ev, selection) => {
 })
 
 macaco.events.register('set-collection-view', (ev) => {
+  if (macaco.mode !== 'collection') return
+
   let files = macaco.collection.contents[macaco.collection.folder]
+  if (!files) return
 
   // scan for card duplicates
   const duplicates = { }
@@ -172,6 +187,47 @@ macaco.events.register('set-filter', (ev, entry, value, state) => {
   macaco.events.invoke('update-filter', macaco.filter, entry)
 })
 
+macaco.events.register('set-mode', (ev, mode) => {
+  if (macaco.mode === mode) return
+
+  macaco.mode = mode
+
+  // every mode has its own filter state and its own selection
+  macaco.filter = mode === 'sets' ? macaco.setsFilter : macaco.collectionFilter
+  macaco.collection.selection = []
+  macaco.events.invoke('update-collection-selection', [])
+
+  macaco.events.invoke('update-mode', mode)
+  macaco.events.invoke('update-filter', macaco.filter)
+
+  if (mode === 'sets') macaco.sets.load()
+})
+
+/* set browser bindings */
+macaco.events.register('sets-select-set', (ev, edition) => {
+  macaco.sets.select(edition)
+})
+
+macaco.events.register('sets-select-card', (ev, card) => {
+  macaco.sets.selected = card
+  macaco.events.invoke('update-sets-selection', card)
+})
+
+macaco.events.register('sets-filter', (ev, filter) => {
+  macaco.sets.setFilter(filter)
+})
+
+let setsTimer = 0
+
+macaco.events.register('sets-search', (ev, query) => {
+  clearTimeout(setsTimer)
+  setsTimer = setTimeout(() => macaco.sets.search(query), 250)
+})
+
+macaco.events.register('update-filter', (ev, filter, entry) => {
+  if (macaco.mode === 'sets') macaco.sets.refresh()
+})
+
 macaco.events.register('set-combine', (ev, state) => {
   macaco.combine = state
   macaco.events.invoke('update-combine', macaco.combine)
@@ -183,6 +239,8 @@ macaco.events.register('set-statistics-selection', (ev, cards) => {
 })
 
 macaco.events.register('set-statistics-view', (ev, view) => {
+  if (macaco.mode !== 'collection') return
+
   const statistics = macaco.statistics.read(macaco.collection.contents[macaco.collection.folder], macaco.collection.folder)
   macaco.events.invoke('update-statistics-view', statistics)
 })
@@ -198,6 +256,8 @@ macaco.events.register('set-statistics-contents', (ev, contents) => {
 })
 
 macaco.events.register('set-statistics-folder', (ev, view) => {
+  if (macaco.mode !== 'collection') return
+
   const folders = {}
 
   for (const [folder, files] of Object.entries(macaco.collection.contents)) {

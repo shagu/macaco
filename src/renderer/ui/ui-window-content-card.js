@@ -60,6 +60,19 @@ export default class UIWindowContentCard extends HTMLElement {
       transition: opacity 0.12s ease-in;
     }
 
+    /* cards of the database that the collection does not own */
+    :host(.missing) {
+      opacity: 0.55;
+    }
+
+    :host(.missing) #image {
+      filter: grayscale(1);
+    }
+
+    :host(.sets) #count {
+      display: none !important;
+    }
+
     #price {
       display: inline-block;
       background-color: rgba(0, 0, 0, 0.75);
@@ -133,6 +146,9 @@ export default class UIWindowContentCard extends HTMLElement {
     ev.preventDefault()
     ev.stopPropagation()
 
+    // the collection menu does not apply to database printings
+    if (macaco.mode === 'sets') return
+
     const card = this.cards[0]
     if (!card) return
 
@@ -151,6 +167,13 @@ export default class UIWindowContentCard extends HTMLElement {
   }
 
   static click (ev) {
+    // the database view has no selection, it only shows the preview
+    if (macaco.mode === 'sets') {
+      ev.stopPropagation()
+      macaco.events.invoke('sets-select-card', this.cards[0])
+      return
+    }
+
     // shift+click extends the selection from the anchor
     if (ev.shiftKey && macaco.collection.anchor) {
       macaco.events.invoke('select-card-range', this)
@@ -162,6 +185,12 @@ export default class UIWindowContentCard extends HTMLElement {
   }
 
   static dragstart (ev) {
+    // database printings cannot be dragged into the collection
+    if (macaco.mode === 'sets') {
+      ev.preventDefault()
+      return
+    }
+
     macaco.collection.anchor = this
     // handle click event
     this.selector(ev.ctrlKey, true)
@@ -325,7 +354,8 @@ export default class UIWindowContentCard extends HTMLElement {
     const image = document.createElement('img')
     image.setAttribute('id', 'image')
 
-    image.src = card.fsurl
+    // database printings point straight at their image file, unknown ones show the card back
+    image.src = card.image || card.fsurl || '../../assets/cards/background.jpg'
     if (card.mtime) image.src += '?d=' + card.mtime
 
     // fade only the artwork, the frame stays visible while scrolling
@@ -335,6 +365,11 @@ export default class UIWindowContentCard extends HTMLElement {
     this.frame = frame
     this.image = image
     this.shadow.insertBefore(frame, this.shadow.firstChild)
+  }
+
+  // swap the artwork, used when a downloaded image arrives after the card is drawn
+  artwork (path) {
+    if (this.image) this.image.src = path
   }
 
   release () {

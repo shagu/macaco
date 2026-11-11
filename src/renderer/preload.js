@@ -5,6 +5,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const events = [
     'update-collection',
     'update-card-preview',
+    'browser-progress',
     'set-popup'
   ]
 

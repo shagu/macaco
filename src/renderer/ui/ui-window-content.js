@@ -4,6 +4,14 @@ export default class UIWindowContent extends HTMLElement {
   static shadow = null
 
   static template = html`
+    <div id="sets-toolbar">
+      <m-button id="sets-all" class="checked">All</m-button>
+      <m-button id="sets-missing">Missing</m-button>
+      <m-button id="sets-owned">Owned</m-button>
+      <m-button id="sets-download" disabled>All images present</m-button>
+      <span id="sets-summary"></span>
+    </div>
+
     <div id="cards">
       <div id="welcome">
         <div id="icon">
@@ -23,6 +31,30 @@ export default class UIWindowContent extends HTMLElement {
       position: relative;
       min-width: 100%;
       min-height: 100%;
+    }
+
+    #sets-toolbar {
+      display: none;
+      align-items: center;
+      gap: 4px;
+
+      position: sticky;
+      top: 0;
+      z-index: 5;
+
+      padding: 5px;
+      background: var(--window-dark);
+      border-bottom: 1px var(--border-normal) solid;
+    }
+
+    :host(.sets) #sets-toolbar {
+      display: flex;
+    }
+
+    #sets-summary {
+      margin-left: 6px;
+      color: var(--font-dark);
+      white-space: nowrap;
     }
 
     #select-rect {
@@ -202,6 +234,9 @@ export default class UIWindowContent extends HTMLElement {
       /* ignore while a text input owns the focus */
       if (macaco.isTyping(event)) return
 
+      /* shortcuts act on the collection, not on the card database */
+      if (macaco.mode === 'sets') return
+
       /* escape cancels an active rectangle selection */
       if (event.code === 'Escape' && rectStart) {
         // restore the selection from before the drag
@@ -251,6 +286,9 @@ export default class UIWindowContent extends HTMLElement {
     })
 
     this.dom.cards.onmousedown = (ev) => {
+      // the database view has no selection
+      if (macaco.mode === 'sets') return
+
       // start a rectangle selection on empty space
       if (ev.button !== 0) return
       if (this.cards.length === 0) return
@@ -365,6 +403,102 @@ export default class UIWindowContent extends HTMLElement {
       // update selected cards
       updateSelection()
     }
+
+    /* set browser mode */
+    const setsButtons = {
+      all: this.dom['sets-all'],
+      missing: this.dom['sets-missing'],
+      owned: this.dom['sets-owned']
+    }
+
+    const renderSetsToolbar = () => {
+      const sets = macaco.sets
+      const owned = sets.cards.filter((card) => card.owned).length
+      const shown = sets.view().length
+
+      for (const [name, button] of Object.entries(setsButtons)) {
+        button.classList.toggle('checked', sets.filter === name)
+      }
+
+      this.dom['sets-summary'].innerText = sets.query
+        ? `${shown} results, ${sets.cards.filter((card) => card.owned).length} owned`
+        : `${owned} of ${sets.cards.length} owned, ${shown} shown`
+
+      const missing = sets.missing()
+
+      this.dom['sets-download'].toggleAttribute('disabled', !missing)
+      if (!this.downloading) {
+        this.dom['sets-download'].textContent = missing ? `Download ${missing} missing images` : 'All images present'
+      }
+    }
+
+    for (const [name, button] of Object.entries(setsButtons)) {
+      button.onclick = (ev) => macaco.events.invoke('sets-filter', name)
+    }
+
+    this.dom['sets-download'].onclick = (ev) => {
+      this.downloading = true
+      this.dom['sets-download'].toggleAttribute('disabled', true)
+      this.dom['sets-download'].textContent = 'Downloading...'
+      macaco.sets.download()
+    }
+
+    macaco.ipc.register('browser-progress', (ev, info) => {
+      if (info.done < info.total) {
+        this.dom['sets-download'].textContent = `Downloading ${info.done} / ${info.total}`
+        return
+      }
+
+      this.downloading = false
+      this.dom['sets-download'].textContent = info.total ? 'All images present' : 'No missing images'
+
+      // reload the set so the fetched images show up
+      if (info.edition === macaco.sets.edition) macaco.sets.select(info.edition)
+    })
+
+    const updateSetsView = (ev, view) => {
+      if (macaco.mode !== 'sets') return
+
+      this.dom.cards.innerHTML = ''
+      this.dom.cards.appendChild(this.dom['select-rect'])
+
+      this.cards = []
+
+      for (const card of view) {
+        const element = document.createElement('ui-window-content-card')
+        element.cards = [card]
+        element.classList.add('sets')
+        if (!card.owned) element.classList.add('missing')
+        this.dom.cards.appendChild(element)
+        this.cards.push(element)
+      }
+
+      renderSetsToolbar()
+    }
+
+    macaco.events.register('update-sets-view', updateSetsView)
+
+    // a downloaded image replaces the placeholder of its card
+    macaco.events.register('update-sets-image', (ev, card, path) => {
+      const element = this.cards.find((entry) => entry.cards[0] === card)
+      if (element) element.artwork(path)
+    })
+
+    macaco.events.register('update-mode', (ev, mode) => {
+      this.classList.toggle('sets', mode === 'sets')
+      this.downloading = false
+
+      if (mode === 'sets') {
+        updateSetsView(null, macaco.sets.view())
+        return
+      }
+
+      this.dom.cards.innerHTML = ''
+      this.dom.cards.appendChild(this.dom['select-rect'])
+      this.cards = []
+
+      macaco.events.invoke('set-collection-view')
+    })
 
     macaco.events.register('update-collection-selection', updateSelection)
     macaco.events.register('update-collection-view', updateView)

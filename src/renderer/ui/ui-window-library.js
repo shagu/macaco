@@ -9,6 +9,12 @@ export default class UIWindowLibrary extends HTMLElement {
       <hr/>
       <div id="folders"></div>
     </div>
+
+    <div id='sets-box'>
+      <input type='text' id='set-filter' placeholder='Filter sets'/>
+      <hr/>
+      <div id="setlist"></div>
+    </div>
   `
 
   static style = css`
@@ -41,6 +47,50 @@ export default class UIWindowLibrary extends HTMLElement {
       width: Calc(100% - 2px);
     }
 
+    #sets-box {
+      display: none;
+      padding: 5px;
+    }
+
+    #set-filter {
+      display: block;
+      box-sizing: border-box;
+
+      margin: 1px;
+      padding: 6px;
+      border: 1px var(--border-normal) solid;
+      background: var(--widget-normal);
+      color: var(--font-normal);
+
+      width: Calc(100% - 2px);
+    }
+
+    #setlist div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+
+      margin: 1px;
+      padding: 6px;
+      border: 1px var(--window-light) solid;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #setlist div:hover {
+      background: var(--color-hover);
+      border: 1px var(--color-hover) solid;
+    }
+
+    #setlist div.active {
+      background: var(--color-select);
+      border: 1px var(--color-select) solid;
+    }
+
+    #setlist .count {
+      color: var(--font-dark);
+    }
+
     #folder-input:hover {
       background: var(--color-hover);
       border: 1px var(--color-hover) solid;
@@ -57,6 +107,7 @@ export default class UIWindowLibrary extends HTMLElement {
 
   dom = {}
   folders = []
+  sets = []
 
   constructor () {
     super()
@@ -124,11 +175,27 @@ export default class UIWindowLibrary extends HTMLElement {
       }
     })
 
+    this.dom['set-filter'].oninput = () => this.renderSets()
+
+    macaco.events.register('update-sets-list', (ev, list) => {
+      this.sets = list || []
+      this.renderSets()
+    })
+
+    macaco.events.register('update-mode', (ev, mode) => {
+      const sets = mode === 'sets'
+
+      this.dom['sets-box'].style.display = sets ? 'block' : 'none'
+      this.dom['container-box'].style.display = sets ? 'none' : 'block'
+
+      if (sets) this.renderSets()
+    })
+
     macaco.events.register('update-collection-contents', (ev, contents) => {
       this.dom.folders.innerHTML = ''
       this.folders = []
 
-      this.dom['container-box'].style.display = 'block'
+      if (macaco.mode === 'collection') this.dom['container-box'].style.display = 'block'
 
       for (const [path, cards] of Object.entries(contents)) {
         const element = document.createElement('ui-window-library-folder')
@@ -138,6 +205,34 @@ export default class UIWindowLibrary extends HTMLElement {
         this.folders.push(element)
       }
     })
+  }
+
+  // one row per edition of the database, with the owned count
+  renderSets () {
+    const needle = this.dom['set-filter'].value.trim().toLowerCase()
+    const list = this.dom.setlist
+
+    list.innerHTML = ''
+
+    for (const set of this.sets) {
+      if (needle && !set.edition.toLowerCase().includes(needle)) continue
+
+      const row = document.createElement('div')
+      row.className = macaco.sets.edition === set.edition ? 'active' : ''
+
+      const name = document.createElement('span')
+      name.textContent = set.edition
+
+      const count = document.createElement('span')
+      count.className = 'count'
+      count.textContent = `${set.owned}/${set.count}`
+
+      row.appendChild(name)
+      row.appendChild(count)
+      row.onclick = (ev) => macaco.events.invoke('sets-select-set', set.edition)
+
+      list.appendChild(row)
+    }
   }
 }
 

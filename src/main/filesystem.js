@@ -51,6 +51,29 @@ class Filesystem {
     ]
   }
 
+  // existing cache file of a card, null when nothing is cached yet
+  cachedImage (card) {
+    for (const file of this.cachePaths(card)) {
+      if (fs.existsSync(file)) return file
+    }
+
+    return null
+  }
+
+  // a jpeg starts with ff d8 ff, this catches empty and foreign files cheaply
+  isImage (file) {
+    try {
+      const handle = fs.openSync(file, 'r')
+      const header = Buffer.alloc(3)
+      fs.readSync(handle, header, 0, 3, 0)
+      fs.closeSync(handle)
+
+      return header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff
+    } catch (err) {
+      return false
+    }
+  }
+
   // cached images with their kind and identifier
   cacheList () {
     const dir = path.join(shared.userdir, 'images')
@@ -66,6 +89,8 @@ class Filesystem {
         name,
         kind: match[1],
         identifier: match[2],
+        edition: match[2].split('.')[0],
+        path: path.join(dir, name),
         size: fs.statSync(path.join(dir, name)).size
       })
     }

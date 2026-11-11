@@ -7,6 +7,7 @@ export default class UIWindowSidebar extends HTMLElement {
     <div id='container-box'>
       <ui-window-sidebar-single id="single"></ui-window-sidebar-single>
       <ui-window-sidebar-multi id="multi"></ui-window-sidebar-multi>
+      <ui-window-sidebar-sets id="sets"></ui-window-sidebar-sets>
     </div>
   `
 
@@ -38,7 +39,23 @@ export default class UIWindowSidebar extends HTMLElement {
       this.dom['container-box'].style.display = 'block'
     })
 
+    macaco.events.register('update-mode', (ev, mode) => {
+      this.dom.sets.classList.toggle('visible', mode === 'sets')
+
+      if (mode === 'sets') {
+        this.dom.single.style.display = 'none'
+        this.dom.multi.style.display = 'none'
+        return
+      }
+
+      this.dom.single.style.display = 'block'
+      this.dom.multi.style.display = 'none'
+    })
+
     macaco.events.register('update-collection-selection', (ev, selection) => {
+      /* the database preview has its own pane */
+      if (macaco.mode === 'sets') return
+
       /* change visibility based on selection contents */
       if (selection.length === 0 || (selection.length === 1)) {
         this.dom.single.style.display = 'block'

@@ -18,6 +18,8 @@ const MAX_RETRIES = 3
 class Metadata {
   runner = false
   failed = false
+  index = null
+  indexing = false
 
   notifier (info, mod) {
     const text = mod === 'metadata' ? 'Card Database' : 'Locale Database'
@@ -105,6 +107,107 @@ class Metadata {
 
     if (!this.runner) this.runner = this.reload()
     await this.runner
+  }
+
+  // all editions of the database with their card count
+  async sets () {
+    await this.initialized()
+    if (!this.data) return []
+
+    return Object.keys(this.data)
+      .map((edition) => ({ edition, count: Object.keys(this.data[edition]).length }))
+      .sort((a, b) => a.edition.localeCompare(b.edition))
+  }
+
+  // every printing of a set, independent of what the collection owns
+  async cards (edition) {
+    await this.initialized()
+    if (!this.data) return []
+
+    const key = edition.toUpperCase()
+    const entries = this.data[key] || {}
+
+    return Object.entries(entries)
+      .map(([number, entry]) => ({ edition: key, number, name: entry.name, rarity: entry.rarity, cmc: entry.cmc, color: entry.color, types: entry.types, prices: entry.prices }))
+      .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }))
+  }
+
+  // lowercase search text of every printing, built in chunks so the main
+  // process stays responsive while the index grows
+  async indexAll () {
+    if (this.index) return this.index
+
+    if (this.indexing) {
+      while (this.indexing) await new Promise((resolve) => setTimeout(resolve, 50))
+      return this.index
+    }
+
+    await this.initialized()
+    if (!this.data) return null
+
+    this.indexing = true
+    this.index = []
+
+    try {
+      for (const [edition, numbers] of Object.entries(this.data)) {
+        for (const [number, entry] of Object.entries(numbers)) {
+          const parts = [entry.name]
+          const locale = this.locales[entry.name]
+
+          if (locale) {
+            for (const [language, fields] of Object.entries(entry.locales || {})) {
+              const source = locale[language]
+              if (!source) continue
+
+              for (const field of ['name', 'text', 'type']) {
+                const pointer = parseInt(fields[field])
+                const value = source[field] && source[field][pointer]
+                if (value) parts.push(String(value))
+              }
+            }
+          }
+
+          this.index.push({
+            edition,
+            number,
+            name: entry.name,
+            rarity: entry.rarity,
+            cmc: entry.cmc,
+            color: entry.color,
+            types: entry.types,
+            prices: entry.prices,
+            haystack: parts.join('\n').toLowerCase()
+          })
+        }
+
+        // let other work run between editions
+        await new Promise((resolve) => setImmediate(resolve))
+      }
+    } finally {
+      this.indexing = false
+    }
+
+    return this.index
+  }
+
+  // fulltext search over all printings of all sets
+  async search (query, limit = 400) {
+    const needle = (query || '').toLowerCase()
+    if (!needle) return []
+
+    const index = await this.indexAll()
+    if (!index) return []
+
+    const results = []
+
+    for (const item of index) {
+      if (!item.haystack.includes(needle)) continue
+
+      results.push({ edition: item.edition, number: item.number, name: item.name, rarity: item.rarity, cmc: item.cmc, color: item.color, types: item.types, prices: item.prices })
+      if (results.length >= limit) break
+    }
+
+    return results
   }
 
   async edition (edition) {

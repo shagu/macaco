@@ -9,6 +9,11 @@ export default class UIWindowHeader extends HTMLElement {
       <m-button id="reload-collection" disabled>${macaco.icons.reload}</m-button>
     </div>
 
+    <m-toggle id="mode" value="collection"> <!-- collection or set browser -->
+      <button type="button" value="collection" title="Collection">${macaco.icons.collection}</button>
+      <button type="button" value="sets" title="Set Browser">${macaco.icons.sets}</button>
+    </m-toggle>
+
     <div> <!-- mana icon buttons -->
       <m-button class="mana" id="button-color-w" disabled>${macaco.icons.white}</m-button>
       <m-button class="mana" id="button-color-u" disabled>${macaco.icons.blue}</m-button>
@@ -42,7 +47,7 @@ export default class UIWindowHeader extends HTMLElement {
       background: var(--window-normal);
       padding: 6px;
       display: grid;
-      grid-template-columns: auto auto 1fr auto auto;
+      grid-template-columns: auto auto auto 1fr auto auto;
       gap: 24px;
       border-bottom: 1px var(--border-dark) solid;
 
@@ -50,13 +55,36 @@ export default class UIWindowHeader extends HTMLElement {
       -webkit-app-region: drag;
     }
 
-    m-button, m-input {
+    m-button, m-input, m-toggle {
       -webkit-app-region: no-drag;
     }
 
     #search {
       box-sizing: border-box;
       width: 100%;
+    }
+
+    #mode {
+      height: 34px;
+    }
+
+    #mode button {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      padding: 0 10px;
+    }
+
+    #mode button svg {
+      height: 16px;
+      aspect-ratio: 1/1;
+      fill: currentColor;
+      stroke: none;
+      pointer-events: none;
+    }
+
+    #mode button svg path {
+      fill: currentColor;
     }
 
     div {
@@ -134,6 +162,18 @@ export default class UIWindowHeader extends HTMLElement {
       macaco.ipc.invoke('reload-collection')
     })
 
+    this.dom.mode.addEventListener('change', (ev) => {
+      macaco.events.invoke('set-mode', this.dom.mode.value)
+    })
+
+    macaco.events.register('update-mode', (ev, mode) => {
+      this.dom.mode.value = mode
+
+      // the search means something else per mode
+      this.dom.search.value = ''
+      this.dom.search.previous = ''
+    })
+
     this.dom['window-minimize'].addEventListener('click', (ev) => {
       macaco.ipc.invoke('window-minimize')
     })
@@ -163,12 +203,20 @@ export default class UIWindowHeader extends HTMLElement {
     this.dom.search.onkeyup = (ev) => {
       if (this.dom.search.value === this.dom.search.previous) return
       this.dom.search.previous = this.dom.search.value
-      macaco.events.invoke('set-filter', 'text', this.dom.search.value)
+
+      if (macaco.mode === 'sets') {
+        macaco.events.invoke('sets-search', this.dom.search.value)
+      } else {
+        macaco.events.invoke('set-filter', 'text', this.dom.search.value)
+      }
     }
 
     macaco.events.register('update-filter', (ev, filter, entry) => {
       // do not interrupt user typing
       if (entry === 'text') return
+
+      // in sets mode the field holds the database query
+      if (macaco.mode === 'sets') return
 
       const text = filter.get('text')
 

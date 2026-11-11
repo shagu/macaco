@@ -5,11 +5,15 @@
  * ===============================================================================
  */
 
+const fs = require('fs')
+const path = require('path')
+
 const filesystem = require('./filesystem.js')
 const metadata = require('./metadata.js')
 const delver = require('./delver.js')
 const textfile = require('./textfile.js')
 const shared = require('./shared.js')
+const settings = require('./settings.js')
 
 class Collection {
   collection = {}
@@ -46,6 +50,134 @@ class Collection {
         card.metadata = await metadata.query(card)
       }
     }
+  }
+
+  // all printings the collection owns, keyed by edition and number
+  printings () {
+    const owned = new Map()
+
+    for (const cards of Object.values(this.collection)) {
+      for (const card of cards) {
+        const key = `${card.edition.toLowerCase()}.${card.number.toLowerCase()}`
+        if (!owned.has(key)) owned.set(key, card)
+      }
+    }
+
+    return owned
+  }
+
+  // owned printing count per edition, for the set list
+  ownedCounts () {
+    const counts = {}
+
+    for (const key of this.printings().keys()) {
+      const edition = key.split('.')[0]
+      counts[edition] = (counts[edition] || 0) + 1
+    }
+
+    return counts
+  }
+
+  // fetch the missing preview images of a set into the cache, five at a time
+  // and with progress sent to the asking window
+  async downloadSet (sender, edition) {
+    const cards = await metadata.cards(edition)
+    const language = settings.read().language
+    const owned = this.printings()
+
+    const missing = []
+
+    for (const card of cards) {
+      if (owned.has(`${card.edition.toLowerCase()}.${card.number.toLowerCase()}`)) continue
+
+      // cache keys are lowercase, the database uses uppercase editions
+      const query = { edition: edition.toLowerCase(), number: String(card.number).toLowerCase(), language, foil: false }
+      if (filesystem.cachedImage(query)) continue
+
+      missing.push(query)
+    }
+
+    const total = missing.length
+    let done = 0
+
+    const report = () => {
+      if (sender.isDestroyed()) return
+      sender.send('browser-progress', { edition, done, total })
+    }
+
+    report()
+
+    while (missing.length) {
+      const chunk = missing.splice(0, 5)
+
+      await Promise.all(chunk.map(async (query) => {
+        query.metadata = await metadata.query(query)
+        await filesystem.image(query, true).catch(() => null)
+      }))
+
+      done += chunk.length
+      report()
+    }
+  }
+
+  // every collection file of one printing, across languages and foil variants
+  variants (edition, number) {
+    const list = []
+
+    for (const cards of Object.values(this.collection)) {
+      for (const card of cards) {
+        if (card.edition.toLowerCase() !== edition.toLowerCase()) continue
+        if (String(card.number).toLowerCase() !== String(number).toLowerCase()) continue
+
+        list.push({
+          path: card.fsurl,
+          mtime: card.mtime,
+          language: card.language,
+          foil: !!card.foil
+        })
+      }
+    }
+
+    return list
+  }
+
+  // look for unusable images in the cache and in the collection folder
+  imageCheck () {
+    const backside = path.join(shared.rootdir, 'assets', 'cards', 'background.jpg')
+    const backsize = fs.existsSync(backside) ? fs.statSync(backside).size : 0
+
+    const entries = this.cacheEntries().map((entry) => {
+      let problem = null
+
+      if (entry.size === 0) problem = 'empty'
+      else if (backsize && entry.size === backsize) problem = 'backside'
+      else if (!filesystem.isImage(entry.path)) problem = 'broken'
+
+      return { ...entry, problem }
+    })
+
+    const broken = []
+
+    for (const cards of Object.values(this.collection)) {
+      for (const card of cards) {
+        const reason = !card.fsurl || !fs.existsSync(card.fsurl) ? 'missing' : filesystem.isImage(card.fsurl) ? null : 'broken'
+        if (!reason) continue
+
+        broken.push({
+          fsurl: card.fsurl,
+          identifier: filesystem.identifier(card),
+          edition: card.edition,
+          number: card.number,
+          language: card.language,
+          foil: !!card.foil,
+          folder: card.folder,
+          collection: card.collection,
+          reason
+        })
+      }
+    }
+
+    return { entries, broken }
   }
 
   // cached images, flagged whether the loaded collection references them

@@ -1,22 +1,55 @@
 const electron = require('electron')
 const shared = require('./shared.js')
 const collection = require('./collection.js')
+const metadata = require('./metadata.js')
+const filesystem = require('./filesystem.js')
+const cardutil = require('../shared/card.js')
 const settings = require('./settings.js')
 
-let maximized = false
+// mark printings the collection owns and point them at their image file
+const decorate = (cards) => {
+  const owned = collection.printings()
+  const language = settings.read().language
+  const currency = settings.read().currency
+
+  return cards.map((card) => {
+    const match = owned.get(`${card.edition.toLowerCase()}.${String(card.number).toLowerCase()}`)
+    const cached = match ? null : filesystem.cachedImage({ edition: card.edition.toLowerCase(), number: String(card.number).toLowerCase(), language, foil: false })
+
+    return {
+      ...card,
+      owned: !!match,
+      image: match ? match.fsurl : cached,
+      cached: !!cached,
+      metadata: {
+        name: card.name,
+        cmc: card.cmc,
+        rarity: card.rarity,
+        color: card.color,
+        types: card.types,
+        prices: card.prices,
+        price: cardutil.price(card.prices, false, currency)
+      }
+    }
+  })
+}
 
 class Ipc {
-  async windowMinimize () {
-    shared.window.minimize()
+  async windowMinimize (event) {
+    const window = electron.BrowserWindow.fromWebContents(event.sender)
+    if (window) window.minimize()
   }
 
-  async windowMaximize () {
-    maximized ? shared.window.unmaximize() : shared.window.maximize()
-    maximized = !maximized
+  async windowMaximize (event) {
+    const window = electron.BrowserWindow.fromWebContents(event.sender)
+    if (!window) return
+
+    window.isMaximized() ? window.unmaximize() : window.maximize()
   }
 
-  async windowClose () {
-    shared.window.close()
+  async windowClose (event) {
+    const window = electron.BrowserWindow.fromWebContents(event.sender)
+    if (window) window.close()
   }
 
   async setCollection (event, folder, ...args) {
@@ -116,8 +149,62 @@ class Ipc {
     shared.window.webContents.send('update-card-preview', previewCard, previewCard)
   }
 
+  async metadataSets (event, ...args) {
+    const sets = await metadata.sets()
+    const owned = collection.ownedCounts()
+
+    return sets.map((set) => ({ ...set, owned: owned[set.edition.toLowerCase()] || 0 }))
+  }
+
+  // one card with resolved locale text and prices, for the preview panel
+  async metadataCard (event, edition, number, ...args) {
+    const card = { edition, number, language: settings.read().language, foil: false }
+    const data = await metadata.query(card)
+    const match = collection.printings().get(`${edition.toLowerCase()}.${String(number).toLowerCase()}`)
+    const locale = (data.locales && data.locales[card.language]) || {}
+
+    const variants = collection.variants(edition, number)
+
+    return {
+      name: locale.name || data.name || '',
+      type: locale.type || data.type || '',
+      text: locale.text || data.text || '',
+      flavor: locale.flavor || data.flavor || '',
+      rarity: data.rarity || '',
+      prices: data.prices || [],
+      owned: !!match,
+      image: match ? match.fsurl : null,
+      variants
+    }
+  }
+
+  // fetch the image of a card the collection does not own, only into the cache
+  async downloadSetImages (event, edition, ...args) {
+    collection.downloadSet(event.sender, edition)
+    return true
+  }
+
+  async metadataImage (event, edition, number, ...args) {
+    const card = { edition, number, language: settings.read().language, foil: false }
+    card.metadata = await metadata.query(card)
+
+    return filesystem.image(card, true)
+  }
+
+  async metadataSetCards (event, edition, ...args) {
+    return decorate(await metadata.cards(edition))
+  }
+
+  async metadataSearch (event, query, ...args) {
+    return decorate(await metadata.search(query))
+  }
+
   async cacheList (event, ...args) {
     return collection.cacheEntries()
+  }
+
+  async cacheCheck (event, ...args) {
+    return collection.imageCheck()
   }
 
   async cacheDelete (event, names, ...args) {
@@ -208,7 +295,14 @@ class Ipc {
     electron.ipcMain.handle('set-card-preview', this.setCardPreview)
     electron.ipcMain.handle('set-card-folder', this.setCardFolder)
 
+    electron.ipcMain.handle('metadata-sets', this.metadataSets)
+    electron.ipcMain.handle('metadata-card', this.metadataCard)
+    electron.ipcMain.handle('metadata-image', this.metadataImage)
+    electron.ipcMain.handle('download-set-images', this.downloadSetImages)
+    electron.ipcMain.handle('metadata-set-cards', this.metadataSetCards)
+    electron.ipcMain.handle('metadata-search', this.metadataSearch)
     electron.ipcMain.handle('cache-list', this.cacheList)
+    electron.ipcMain.handle('cache-check', this.cacheCheck)
     electron.ipcMain.handle('cache-delete', this.cacheDelete)
     electron.ipcMain.handle('reload-images', this.reloadImages)
     electron.ipcMain.handle('delete-card', this.deleteCard)
