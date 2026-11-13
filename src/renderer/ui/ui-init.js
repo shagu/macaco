@@ -17,7 +17,7 @@ import './ui-window-overlay-image.js'
 import './ui-window-overlay-dialog.js'
 import './ui-window-overlay-draw.js'
 import './ui-window-overlay-settings.js'
-import './ui-window-overlay-cache.js'
+import './ui-window-overlay-maintenance.js'
 
 import './ui-window-menu.js'
 import './ui-window-menu-filter.js'
@@ -27,6 +27,7 @@ import './ui-window-menu-statistics.js'
 import './ui-window-sidebar.js'
 import './ui-window-sidebar-single.js'
 import './ui-window-sidebar-multi.js'
+import './ui-window-sidebar-sets.js'
 
 import './ui-window-footer.js'
 

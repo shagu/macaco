@@ -117,8 +117,8 @@ export default class UIWindowOverlay extends HTMLElement {
       this.set('settings', true)
     })
 
-    macaco.events.register('set-overlay-cache', (ev) => {
-      this.set('cache', true)
+    macaco.events.register('set-overlay-maintenance', (ev) => {
+      this.set('maintenance', true)
     })
   }
 }
