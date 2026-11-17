@@ -110,19 +110,22 @@ class Filesystem {
     for (const file of this.cachePaths(card)) fs.rmSync(file, { force: true })
   }
 
-  async image (card, preview) {
+  async image (card, preview, force) {
     // do not go into previews without metadata
     if (preview && Object.keys(card.metadata).length === 0) {
       return this.backside()
     }
 
-    const fileHQ = path.join(shared.userdir, 'images', `full_[${this.identifier(card)}].jpg`)
-    if (fs.existsSync(fileHQ)) return fileHQ
-
     const file = path.join(shared.userdir, 'images', `${preview ? 'preview' : 'full'}_[${this.identifier(card)}].jpg`)
-    if (fs.existsSync(file)) return file
 
-    const [artwork] = await this.artwork(card, preview)
+    // force skips the cache, so a fresh copy is downloaded even when one exists
+    if (!force) {
+      const fileHQ = path.join(shared.userdir, 'images', `full_[${this.identifier(card)}].jpg`)
+      if (fs.existsSync(fileHQ)) return fileHQ
+      if (fs.existsSync(file)) return file
+    }
+
+    const [artwork] = await this.artwork(card, preview, false, force)
 
     const imagesDir = path.join(shared.userdir, 'images')
     fs.mkdirSync(imagesDir, { recursive: true })
@@ -179,12 +182,14 @@ class Filesystem {
     }
   }
 
-  async artwork (card, preview, fallback) {
-    const fileHQ = path.join(shared.userdir, 'images', `full_[${card.edition}.${card.number}.${card.language}].jpg`)
-    if (fs.existsSync(fileHQ)) return [fileHQ, fallback]
-
+  async artwork (card, preview, fallback, force) {
     const file = path.join(shared.userdir, 'images', `${preview ? 'preview' : 'full'}_[${card.edition}.${card.number}.${card.language}].jpg`)
-    if (fs.existsSync(file)) return [file, fallback]
+
+    if (!force) {
+      const fileHQ = path.join(shared.userdir, 'images', `full_[${card.edition}.${card.number}.${card.language}].jpg`)
+      if (fs.existsSync(fileHQ)) return [fileHQ, fallback]
+      if (fs.existsSync(file)) return [file, fallback]
+    }
 
     let language = fallback ? 'en' : card.language
 
@@ -199,13 +204,13 @@ class Filesystem {
     const url = `https://api.scryfall.com/cards/${card.edition}/${card.number}/${language}?format=image&version=${size}`
 
     await downloader.queue(
-      url, file, (info) => { this.notifier(info, card, preview) }, false, preview ? 'scryfall_preview' : 'scryfall_image'
+      url, file, (info) => { this.notifier(info, card, preview) }, force, preview ? 'scryfall_preview' : 'scryfall_image'
     )
 
     if (fs.existsSync(file)) { return [file, fallback] }
 
     if (!fallback) {
-      const [fallbackFile, fallbackState] = await this.artwork(card, preview, true)
+      const [fallbackFile, fallbackState] = await this.artwork(card, preview, true, force)
       return [fallbackFile, fallbackState]
     }
 
@@ -270,7 +275,7 @@ class Filesystem {
     }
   }
 
-  async write (card, keepImage) {
+  async write (card, keepImage, force) {
     /* ignore invalid cards */
     if (!card.collection || !card.folder) return
 
@@ -289,7 +294,7 @@ class Filesystem {
         fs.renameSync(card.fsurl, fsurl)
 
         /* update image */
-        if (!keepImage) fs.copyFileSync(await this.image(card), fsurl)
+        if (!keepImage) fs.copyFileSync(await this.image(card, false, force), fsurl)
       } else if (card.image) {
         /* write imagedata from json object to fsurl */
         shared.popup('Write Card', `[${identifier}]`)

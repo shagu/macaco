@@ -212,8 +212,8 @@ class Ipc {
     return collection.cacheEntries()
   }
 
-  async reloadImages (event, cards, ...args) {
-    await collection.reloadImages(cards)
+  async downloadImages (event, cards, ...args) {
+    await collection.downloadImages(cards)
     shared.window.webContents.send('update-collection', collection.folder, collection.collection)
   }
 
@@ -304,7 +304,7 @@ class Ipc {
     electron.ipcMain.handle('cache-list', this.cacheList)
     electron.ipcMain.handle('cache-check', this.cacheCheck)
     electron.ipcMain.handle('cache-delete', this.cacheDelete)
-    electron.ipcMain.handle('reload-images', this.reloadImages)
+    electron.ipcMain.handle('download-images', this.downloadImages)
     electron.ipcMain.handle('delete-card', this.deleteCard)
     electron.ipcMain.handle('add-update-card', this.addUpdateCard)
     electron.ipcMain.handle('create-new-folder', this.createNewFolder)

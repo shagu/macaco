@@ -197,11 +197,11 @@ class Collection {
     for (const name of names) filesystem.cacheRemove(name)
   }
 
-  // discard cached images of the given cards and fetch them again
-  async reloadImages (cards) {
+  // replace the image of the given cards with a freshly downloaded one
+  async downloadImages (cards) {
     for (const card of cards) {
       filesystem.clearImage(card)
-      await this.write(card, false)
+      await this.write(card, false, true)
     }
   }
 
@@ -231,7 +231,7 @@ class Collection {
   }
 
   /* add card to current collection */
-  async write (card, keep) {
+  async write (card, keep, force) {
     // cheatcode to download all card images of a set
     if (card.number === '*') {
       for (const number of await metadata.edition(card.edition)) {
@@ -254,7 +254,7 @@ class Collection {
     card.metadata = await metadata.query(card)
 
     // write card updates to filesystem
-    card = await filesystem.write(card, keep)
+    card = await filesystem.write(card, keep, force)
 
     // reload collection and return card
     if (card) await this.reload(card, oldurl)

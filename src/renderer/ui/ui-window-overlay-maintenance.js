@@ -178,7 +178,7 @@ export default class UIWindowOverlayMaintenance extends HTMLElement {
       collection: card.collection
     }))
 
-    return macaco.ipc.invoke('reload-images', queries).then(() => this.refresh())
+    return macaco.ipc.invoke('download-images', queries).then(() => this.refresh())
   }
 
   remove (names) {
