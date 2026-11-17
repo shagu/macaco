@@ -6,7 +6,7 @@ export default class UIWindowLibraryFolder extends HTMLElement {
   static template = html`
     <div id="folder">
       <div id="caption">
-        <img id="icon"/>
+        <div id="icon"></div>
         <div id="label"></div>
         <div id="count"></div>
       </div>
@@ -57,10 +57,28 @@ export default class UIWindowLibraryFolder extends HTMLElement {
     }
 
     #icon {
+      display: grid;
+      place-items: center;
+
       height: 16px;
       aspect-ratio: 1/1;
       margin-right: 4px;
       grid-area: icon;
+    }
+
+    #icon img,
+    #icon svg {
+      height: 16px;
+      aspect-ratio: 1/1;
+    }
+
+    #icon svg {
+      fill: var(--font-dark);
+    }
+
+    /* folders without cards are placeholders only */
+    #folder.empty {
+      opacity: 0.55;
     }
 
     #label {
@@ -133,9 +151,20 @@ export default class UIWindowLibraryFolder extends HTMLElement {
   }
 
   connectedCallback () {
-    this.dom.label.innerHTML = this.path === '.' ? 'Collection' : this.path
+    // the root is named after the collection folder, not after its path
+    const root = (macaco.collection.path || '').split('/').filter(Boolean).pop()
+    this.dom.label.innerHTML = this.path === '.' ? (root || 'Collection') : this.path
     this.dom.count.innerHTML = this.cards.length > 0 ? this.cards.length : ''
-    this.dom.icon.src = `../../assets/mana/${macaco.statistics.icon(this.cards)}.png`
+
+    if (this.cards.length > 0) {
+      const image = document.createElement('img')
+      image.src = `../../assets/mana/${macaco.statistics.icon(this.cards)}.png`
+      this.dom.icon.appendChild(image)
+      this.dom.folder.classList.remove('empty')
+    } else {
+      this.dom.icon.innerHTML = macaco.icons.emptyFolder
+      this.dom.folder.classList.add('empty')
+    }
 
     // detect current folder
     if (macaco.collection.folder === this.path) {

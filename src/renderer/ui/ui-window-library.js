@@ -108,6 +108,9 @@ export default class UIWindowLibrary extends HTMLElement {
   dom = {}
   folders = []
   sets = []
+  contents = {}
+  counts = {}
+  dragging = false
 
   constructor () {
     super()
@@ -146,16 +149,18 @@ export default class UIWindowLibrary extends HTMLElement {
     }
 
     macaco.events.register('update-statistics-folder', (ev, counts) => {
-      for (const element of this.folders) {
-        const real = element.cards.length > 0 ? element.cards.length : ''
-        const filtered = counts[element.path] ? counts[element.path] : 0
+      this.counts = counts || {}
+      this.applyCounts()
+    })
 
-        if (filtered <= 0 || filtered === real) {
-          element.dom.count.innerHTML = `${real}`
-        } else {
-          element.dom.count.innerHTML = `${real} [<b>${filtered}</b>]`
-        }
-      }
+    macaco.events.register('update-settings', (ev, settings) => this.renderFolders())
+
+    // empty folders only show up while a card is on its way to one
+    macaco.events.register('set-dragging', (ev, state) => {
+      if (this.dragging === state) return
+
+      this.dragging = state
+      this.renderFolders()
     })
 
     macaco.events.register('update-collection-folder', (ev, folder) => {
@@ -192,19 +197,43 @@ export default class UIWindowLibrary extends HTMLElement {
     })
 
     macaco.events.register('update-collection-contents', (ev, contents) => {
-      this.dom.folders.innerHTML = ''
-      this.folders = []
+      this.contents = contents
 
       if (macaco.mode === 'collection') this.dom['container-box'].style.display = 'block'
 
-      for (const [path, cards] of Object.entries(contents)) {
-        const element = document.createElement('ui-window-library-folder')
-        element.cards = cards
-        element.path = path
-        this.dom.folders.appendChild(element)
-        this.folders.push(element)
-      }
+      this.renderFolders()
     })
+  }
+
+  renderFolders () {
+    this.dom.folders.innerHTML = ''
+    this.folders = []
+
+    for (const [path, cards] of Object.entries(this.contents)) {
+      // the collection root is the way back up and always stays, even without cards
+      if (path !== '.' && !cards.length && !this.dragging && !macaco.settings.emptyFolders) continue
+
+      const element = document.createElement('ui-window-library-folder')
+      element.cards = cards
+      element.path = path
+      this.dom.folders.appendChild(element)
+      this.folders.push(element)
+    }
+
+    this.applyCounts()
+  }
+
+  applyCounts () {
+    for (const element of this.folders) {
+      const real = element.cards.length > 0 ? element.cards.length : ''
+      const filtered = this.counts[element.path] ? this.counts[element.path] : 0
+
+      if (filtered <= 0 || filtered === real) {
+        element.dom.count.innerHTML = `${real}`
+      } else {
+        element.dom.count.innerHTML = `${real} [<b>${filtered}</b>]`
+      }
+    }
   }
 
   // one row per edition of the database, with the owned count

@@ -166,6 +166,10 @@ export default class UIWindowContentCard extends HTMLElement {
     })
   }
 
+  static dragend (ev) {
+    macaco.events.invoke('set-dragging', false)
+  }
+
   static click (ev) {
     // the database view has no selection, it only shows the preview
     if (macaco.mode === 'sets') {
@@ -190,6 +194,9 @@ export default class UIWindowContentCard extends HTMLElement {
       ev.preventDefault()
       return
     }
+
+    // empty folders have to show up as drop targets
+    macaco.events.invoke('set-dragging', true)
 
     macaco.collection.anchor = this
     // handle click event
@@ -297,6 +304,7 @@ export default class UIWindowContentCard extends HTMLElement {
 
     // set basics
     this.setAttribute('draggable', true)
+    this.ondragend = UIWindowContentCard.dragend
     this.ondragstart = UIWindowContentCard.dragstart
     this.onclick = UIWindowContentCard.click
     this.oncontextmenu = UIWindowContentCard.contextmenu

@@ -71,6 +71,10 @@ module.exports = {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
       <path d="m2 2h5v5h-5v-5m7 0h5v5h-5v-5m7 0h5v5h-5v-5m-14 7h5v5h-5v-5m7 0h5v5h-5v-5m7 0h5v5h-5v-5m-14 7h5v5h-5v-5m7 0h5v5h-5v-5m7 0h5v5h-5v-5"/>
     </svg>`,
+  emptyFolder:
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
+      <path d="m2 4v1 13h1 16 1v-1-11-1h-1-9.992188l-1.992187-2h-6-1m2 2h4.992188l1.992187 2h9.015625v10h-14v-12"/>
+    </svg>`,
   filter:
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
       <path d="M 5 3 L 4 4 L 4 5 L 4 5.3046875 L 9 12.367188 L 9 16 L 9 16.039062 L 12.990234 19 L 13 19 L 13 12.367188 L 18 5.3046875 L 18 4 L 17 3 L 5 3 z M 5 4 L 17 4 L 17 4.9882812 L 12.035156 12 L 12 12 L 12 12.048828 L 12 13 L 12 17.019531 L 10 15.535156 L 10 13 L 10 12.048828 L 10 12 L 9.9648438 12 L 5 4.9882812 L 5 4 z M 6 5 L 8 8 L 8 6 L 10 5 L 6 5 z "/>
