@@ -30,7 +30,8 @@ const macaco = {
   settings: {
     path: '',
     language: 'de',
-    currency: 'eur'
+    currency: 'eur',
+    emptyFolders: false
   },
 
   collection: {

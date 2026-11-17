@@ -7,7 +7,8 @@ const shared = require('./shared.js')
 const defaults = {
   path: '',
   language: 'de',
-  currency: 'eur'
+  currency: 'eur',
+  emptyFolders: false
 }
 
 class Settings {

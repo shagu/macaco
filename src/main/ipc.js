@@ -80,7 +80,12 @@ class Ipc {
   async setSettings (event, values, ...args) {
     // the collection path is owned by setCollection, the dialog only edits the rest
     const current = settings.read()
-    const updated = settings.write({ ...current, language: values.language, currency: values.currency })
+    const updated = settings.write({
+      ...current,
+      language: values.language,
+      currency: values.currency,
+      emptyFolders: !!values.emptyFolders
+    })
 
     // the primary currency and the default language apply to every card
     if (collection.folder) {
