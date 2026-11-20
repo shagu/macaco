@@ -4,54 +4,192 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   static shadow = null
 
   static template = html`
-    <m-grid vertical="1">
-      <div id="title">Settings</div>
-      <hr/>
-      <m-grid horizontal="1">
-        <div class="label">Collection</div>
-        <div class="value" id="path"></div>
-      </m-grid>
-      <m-grid horizontal="1">
-        <div class="label"></div>
-        <m-button id="browse">Change Collection</m-button>
-      </m-grid>
-      <hr/>
-      <m-grid horizontal="1">
-        <div class="label">Default Language</div>
-        <select id="language"></select>
-      </m-grid>
-      <m-grid horizontal="1">
-        <div class="label">Currency</div>
+    <div id="title">Settings</div>
+    <hr/>
+
+    <div class="section">Library</div>
+    <div class="row">
+      <div class="label">Collection</div>
+      <div class="value" id="path"></div>
+    </div>
+    <div class="row">
+      <div class="label"></div>
+      <div class="control"><m-button id="browse">Change Collection</m-button></div>
+    </div>
+    <div class="row">
+      <div class="label">Empty Folders</div>
+      <div class="control">
+        <label class="check">
+          <input type="checkbox" id="emptyFolders"/>
+          show folders without cards
+        </label>
+      </div>
+    </div>
+    <div class="hint">Hidden folders show up while cards are dragged.</div>
+
+    <div class="section">Cards</div>
+    <div class="row">
+      <div class="label">Language</div>
+      <div class="control"><select id="language"></select></div>
+    </div>
+    <div class="hint">Default for new cards.</div>
+    <div class="row">
+      <div class="label">Currency</div>
+      <div class="control">
         <select id="currency">
           <option value="eur">Euro (Cardmarket)</option>
           <option value="usd">Dollar (CardKingdom)</option>
         </select>
-      </m-grid>
-      <hr/>
-      <m-grid horizontal="1">
-        <m-button id="save">Save</m-button>
-        <m-button id="cancel">Cancel</m-button>
-      </m-grid>
-    </m-grid>
+      </div>
+    </div>
+    <div class="hint">Vendor used for grid, footer and statistics.</div>
+
+    <div class="section">Maintenance</div>
+    <div id="summary"></div>
+
+    <div id="actions">
+      <div class="action" id="brokenRow">
+        <div class="text" id="brokenLabel"></div>
+        <m-button id="repairAll">Repair</m-button>
+      </div>
+      <div id="broken"></div>
+
+      <div class="action" id="placeholderRow">
+        <div class="text" id="placeholdersLabel"></div>
+        <m-button id="deletePlaceholders">Delete</m-button>
+      </div>
+      <div class="action" id="unusedRow">
+        <div class="text" id="unusedLabel"></div>
+        <m-button id="deleteUnused">Delete</m-button>
+      </div>
+      <div id="allGood">Nothing to clean up.</div>
+    </div>
+
+    <hr/>
+
+    <div id="footer">
+      <m-button id="save">Save</m-button>
+    </div>
   `
 
   static style = css`
-    m-grid, .label, .value {
-      padding: 4px;
-    }
-
-    .label {
-      min-width: 130px;
-    }
-
-    .value {
-      font-size: small;
-      color: var(--font-dark);
-      word-break: break-all;
+    :host {
+      display: block;
+      width: 520px;
+      box-sizing: border-box;
+      padding: 8px;
     }
 
     #title {
       font-size: larger;
+      padding: 4px;
+    }
+
+    .section {
+      padding: 12px 4px 4px;
+
+      color: var(--font-dark);
+      font-size: small;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 3px 4px;
+    }
+
+    .label {
+      color: var(--font-normal);
+    }
+
+    .value {
+      color: var(--font-dark);
+      font-size: small;
+      word-break: break-all;
+    }
+
+    .hint {
+      padding: 0 4px 4px 142px;
+      color: var(--font-dark);
+      font-size: small;
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    select {
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px var(--border-normal) solid;
+      background: var(--widget-normal);
+      padding: 4px;
+    }
+
+    #summary {
+      padding: 0 4px 6px;
+      color: var(--font-dark);
+      font-size: small;
+    }
+
+    .action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+
+      padding: 4px;
+      border: 1px var(--border-light) solid;
+      margin-bottom: 4px;
+    }
+
+    .action .text {
+      color: var(--font-normal);
+    }
+
+    #broken {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, 64px);
+      gap: 6px;
+      padding: 0 4px 6px;
+      max-height: 16vh;
+      overflow-y: auto;
+    }
+
+    #broken .card {
+      width: 64px;
+      cursor: pointer;
+    }
+
+    #broken .card img {
+      display: block;
+      width: 64px;
+      height: 90px;
+      background: var(--widget-dark);
+      outline: 1px var(--color-notify) solid;
+      border-radius: 2px;
+    }
+
+    #broken .card span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 9pt;
+      text-align: center;
+      color: var(--font-dark);
+    }
+
+    #allGood {
+      padding: 4px;
+      color: var(--font-dark);
     }
 
     hr {
@@ -59,28 +197,41 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       height: 0px;
       background-color: var(--border-light);
       border: none;
-      margin: 5px;
+      margin: 8px 0;
     }
 
-    select {
-      box-sizing: border-box;
-      border: 1px var(--border-normal) solid;
-      background: var(--widget-normal);
+    #footer {
+      display: flex;
+      justify-content: flex-end;
       padding: 4px;
-    }
-
-    m-button {
-      min-width: 100px;
     }
   `
 
   dom = {}
+  report = { entries: [], broken: [] }
+
+  unit (bytes) {
+    if (!bytes) return '0 B'
+
+    const sizes = ['B', 'KB', 'MB', 'GB']
+    const index = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
+
+    return `${(bytes / Math.pow(1024, index)).toFixed(index === 0 ? 0 : 1)} ${sizes[index]}`
+  }
+
+  fill (settings) {
+    this.dom.path.innerHTML = settings.path || 'Not selected'
+    this.dom.language.value = settings.language
+    this.dom.currency.value = settings.currency
+    this.dom.emptyFolders.checked = !!settings.emptyFolders
+  }
 
   save (parent) {
     const values = {
       ...macaco.settings,
       language: this.dom.language.value,
-      currency: this.dom.currency.value
+      currency: this.dom.currency.value,
+      emptyFolders: this.dom.emptyFolders.checked
     }
 
     // apply locally first, the reload triggered by the main process must already use it
@@ -96,14 +247,85 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     parent.hide()
   }
 
-  fill (settings) {
-    this.dom.path.innerHTML = settings.path || 'Not selected'
-    this.dom.language.value = settings.language
-    this.dom.currency.value = settings.currency
+  /* maintenance */
+
+  refresh () {
+    this.dom.summary.innerText = 'checking the collection...'
+
+    return macaco.ipc.invoke('cache-check').then((report) => {
+      this.report = report || { entries: [], broken: [] }
+      this.renderMaintenance()
+    })
+  }
+
+  renderMaintenance () {
+    const broken = this.report.broken
+    const entries = this.report.entries
+    const problems = entries.filter((entry) => entry.problem)
+    const unused = entries.filter((entry) => !entry.used)
+    const total = entries.reduce((sum, entry) => sum + entry.size, 0)
+    const cards = macaco.collection.contents ? Object.values(macaco.collection.contents).reduce((sum, list) => sum + list.length, 0) : 0
+
+    this.dom.summary.innerText = `Checked ${cards} cards and ${entries.length} cached images (${this.unit(total)}).`
+
+    this.dom.brokenRow.style.display = broken.length ? 'flex' : 'none'
+    this.dom.brokenLabel.innerText = `${broken.length} card${broken.length === 1 ? '' : 's'} without a usable image`
+
+    this.dom.broken.innerHTML = ''
+
+    for (const card of broken) {
+      const element = document.createElement('div')
+      element.className = 'card'
+
+      const image = document.createElement('img')
+      image.src = card.fsurl || '../../assets/cards/background.jpg'
+      element.appendChild(image)
+
+      const name = document.createElement('span')
+      name.textContent = card.identifier
+      element.appendChild(name)
+
+      element.onclick = () => this.repair([card])
+      element.title = `${card.reason}, click to download a fresh image`
+
+      this.dom.broken.appendChild(element)
+    }
+
+    this.dom.placeholderRow.style.display = problems.length ? 'flex' : 'none'
+    this.dom.placeholdersLabel.innerText = `${problems.length} cached file${problems.length === 1 ? '' : 's'} empty or broken`
+
+    this.dom.unusedRow.style.display = unused.length ? 'flex' : 'none'
+    this.dom.unusedLabel.innerText = `${unused.length} cached file${unused.length === 1 ? '' : 's'} not used by this collection (${this.unit(unused.reduce((sum, entry) => sum + entry.size, 0))})`
+
+    const clean = broken.length === 0 && problems.length === 0 && unused.length === 0
+    this.dom.allGood.style.display = clean ? 'block' : 'none'
+  }
+
+  repair (cards) {
+    this.dom.summary.innerText = `downloading ${cards.length} image${cards.length === 1 ? '' : 's'}...`
+
+    const queries = cards.map((card) => ({
+      edition: card.edition,
+      number: card.number,
+      language: card.language,
+      foil: card.foil,
+      fsurl: card.fsurl,
+      folder: card.folder,
+      collection: card.collection
+    }))
+
+    return macaco.ipc.invoke('download-images', queries).then(() => this.refresh())
+  }
+
+  remove (names) {
+    if (!names.length) return
+
+    this.dom.summary.innerText = 'deleting...'
+
+    return macaco.ipc.invoke('cache-delete', names).then(() => this.refresh())
   }
 
   set (parent) {
-    // ask the main process, the renderer mirror can be stale after a collection change
     macaco.ipc.invoke('get-settings').then((settings) => {
       if (!settings) return
       macaco.settings = settings
@@ -111,6 +333,7 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     })
 
     this.fill(macaco.settings)
+    this.refresh()
 
     this.dom.browse.onclick = (ev) => {
       parent.hide()
@@ -118,7 +341,15 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     }
 
     this.dom.save.onclick = (ev) => this.save(parent)
-    this.dom.cancel.onclick = (ev) => parent.hide()
+    this.dom.repairAll.onclick = (ev) => this.repair(this.report.broken)
+
+    this.dom.deletePlaceholders.onclick = (ev) => {
+      this.remove(this.report.entries.filter((entry) => entry.problem).map((entry) => entry.name))
+    }
+
+    this.dom.deleteUnused.onclick = (ev) => {
+      this.remove(this.report.entries.filter((entry) => !entry.used).map((entry) => entry.name))
+    }
   }
 
   constructor () {

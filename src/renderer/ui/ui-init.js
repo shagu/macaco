@@ -17,7 +17,6 @@ import './ui-window-overlay-image.js'
 import './ui-window-overlay-dialog.js'
 import './ui-window-overlay-draw.js'
 import './ui-window-overlay-settings.js'
-import './ui-window-overlay-maintenance.js'
 
 import './ui-window-menu.js'
 import './ui-window-menu-filter.js'
