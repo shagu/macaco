@@ -3,6 +3,7 @@ const http = require('https')
 const path = require('path')
 const stream = require('stream')
 const shared = require('./shared.js')
+const i18n = require('./i18n.js')
 
 // parallel downloads per queue
 const workers = 5
@@ -19,7 +20,7 @@ class Downloader {
 
   notifier (info) {
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
-    shared.popup('Downloading', info.url, small, info.percent)
+    shared.popup(i18n.t('popup.downloading'), info.url, small, info.percent)
   }
 
   fetch (url, file, notify = this.notifier, force, queue, originalUrl) {
@@ -197,7 +198,7 @@ class Downloader {
 
     // a missing image falls back to the card back, so say that something is missing
     if (process.failed > 0) {
-      shared.popup('Downloading', `${process.failed} Downloads failed`, 'Reload the collection to try again', 100)
+      shared.popup(i18n.t('popup.downloading'), i18n.t('popup.failed', process.failed), i18n.t('popup.retry'), 100)
       process.failed = 0
     }
 

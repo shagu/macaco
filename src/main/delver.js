@@ -5,6 +5,7 @@ const Jszip = require('jszip')
 const Sqlite3 = require('better-sqlite3')
 
 const shared = require('./shared.js')
+const i18n = require('./i18n.js')
 const downloader = require('./downloader.js')
 
 class Delver {
@@ -43,7 +44,7 @@ class Delver {
 
   notifier (info) {
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
-    shared.popup('DelverLens Import', 'Download APK', small, info.percent)
+    shared.popup(i18n.t('popup.delver'), i18n.t('popup.downloadApk'), small, info.percent)
   }
 
   /* fetch and unpack latest delver APK file */
@@ -71,7 +72,7 @@ class Delver {
 
   /* unpack the card-association sqlite file from the delver APK file */
   async unpack () {
-    shared.popup('DelverLens Import', 'Unpacking Database')
+    shared.popup(i18n.t('popup.delver'), i18n.t('popup.unpacking'))
 
     const apkPath = path.join(shared.userdir, 'db', 'delverlens.apk')
     if (!fs.existsSync(apkPath)) return
@@ -98,7 +99,7 @@ class Delver {
     // prepare all metadata
     await this.prepare()
 
-    shared.popup('DelverLens Import', 'Reading Backup File')
+    shared.popup(i18n.t('popup.delver'), i18n.t('popup.reading'))
 
     // open and prepare backup database
     const backup = new Sqlite3(file)
@@ -116,7 +117,7 @@ class Delver {
       // popup progress
       count = count + 1
       percent = (100.0 * count / sum).toFixed()
-      shared.popup('DelverLens Import', 'Reading Backup File', `${count} of ${sum} Entries`, percent)
+      shared.popup(i18n.t('popup.delver'), i18n.t('popup.reading'), i18n.t('popup.entries', count, sum), percent)
 
       // use fallback list name on empty list entries
       const folder = row.list || 'Unknown List'

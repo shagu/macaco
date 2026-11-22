@@ -6,6 +6,7 @@ const zlib = require('zlib')
 const shared = require('./shared.js')
 const downloader = require('./downloader.js')
 const settings = require('./settings.js')
+const i18n = require('./i18n.js')
 const cardutil = require('../shared/card.js')
 
 const languages = require('../shared/languages.js').reduce((map, entry) => {
@@ -22,9 +23,9 @@ class Metadata {
   indexing = false
 
   notifier (info, mod) {
-    const text = mod === 'metadata' ? 'Card Database' : 'Locale Database'
+    const text = i18n.t(mod === 'metadata' ? 'popup.cardDatabase' : 'popup.localeDatabase')
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
-    shared.popup('MTGJSON Database', text, small, info.percent)
+    shared.popup(i18n.t('popup.database'), text, small, info.percent)
   }
 
   // an empty database breaks every card, so say it out loud instead of only logging it
@@ -35,7 +36,7 @@ class Metadata {
 
     electron.dialog.showMessageBox({
       type: 'error',
-      message: 'Could not load the card database.',
+      message: i18n.t('dialog.databaseTitle'),
       detail
     })
   }
@@ -72,21 +73,21 @@ class Metadata {
 
       // the queue swallows download errors, a missing file is the only reliable signal
       if (!fs.existsSync(data) || !fs.existsSync(locales)) {
-        this.fail('The database could not be downloaded. Check your connection, then use "Update Macaco Metadata" to try again.')
+        this.fail(i18n.t('dialog.databaseNetwork'))
         return
       }
     }
 
     try {
-      shared.popup('MTGJSON Database', 'Loading Metadata', false, 0)
+      shared.popup(i18n.t('popup.database'), i18n.t('popup.loading'), false, 0)
 
       this.data = this.read(data)
 
-      shared.popup('MTGJSON Database', 'Loading Metadata', false, 50)
+      shared.popup(i18n.t('popup.database'), i18n.t('popup.loading'), false, 50)
 
       this.locales = this.read(locales)
 
-      shared.popup('MTGJSON Database', 'Loading Metadata', false, 100)
+      shared.popup(i18n.t('popup.database'), i18n.t('popup.loading'), false, 100)
       this.failed = false
     } catch (err) {
       if (retries < MAX_RETRIES) {
@@ -94,7 +95,7 @@ class Metadata {
         await this.reload(true, retries + 1)
       } else {
         console.error('Failed to load MTJSON database after 3 retries. Manual reimport may be required.')
-        this.fail('The database is corrupt and could not be replaced. Use "Update Macaco Metadata" to try again.')
+        this.fail(i18n.t('dialog.databaseCorrupt'))
       }
     }
   }

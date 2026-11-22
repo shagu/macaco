@@ -14,6 +14,7 @@ const delver = require('./delver.js')
 const textfile = require('./textfile.js')
 const shared = require('./shared.js')
 const settings = require('./settings.js')
+const i18n = require('./i18n.js')
 
 class Collection {
   collection = {}
@@ -26,7 +27,7 @@ class Collection {
     const folderMatch = folder.match(/([^/]*)\/*$/)
     const foldername = folderMatch ? folderMatch[1] : folder
 
-    shared.popup('Open Collection', `Folder: ${foldername}`, 'Scanning Files')
+    shared.popup(i18n.t('popup.openCollection'), i18n.t('popup.folder', foldername), i18n.t('popup.scanning'))
 
     // load collection of file and folder names
     const files = await filesystem.find(folder)
@@ -44,8 +45,8 @@ class Collection {
       for (const card of cards) {
         count += 1
         percent = (100.0 * count / sum).toFixed()
-        const small = `${count} of ${sum} Cards`
-        shared.popup('Open Collection', `Folder: ${foldername}`, small, percent)
+        const small = i18n.t('popup.cards', count, sum)
+        shared.popup(i18n.t('popup.openCollection'), i18n.t('popup.folder', foldername), small, percent)
 
         card.metadata = await metadata.query(card)
       }

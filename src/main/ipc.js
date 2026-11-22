@@ -5,6 +5,7 @@ const metadata = require('./metadata.js')
 const filesystem = require('./filesystem.js')
 const cardutil = require('../shared/card.js')
 const settings = require('./settings.js')
+const i18n = require('./i18n.js')
 
 // mark printings the collection owns and point them at their image file
 const decorate = (cards) => {
@@ -239,8 +240,8 @@ class Ipc {
       const dialogOptions = {
         properties: ['openFile'],
         filters: [
-          { name: 'DelverLens Backup Files', extensions: ['dlens.bin', 'dlens', 'sqlite'] },
-          { name: 'All Files', extensions: ['*'] }
+          { name: i18n.t('dialog.delverFiles'), extensions: ['dlens.bin', 'dlens', 'sqlite'] },
+          { name: i18n.t('dialog.allFiles'), extensions: ['*'] }
         ]
       }
 
@@ -261,8 +262,8 @@ class Ipc {
     const dialogOptions = {
       properties: ['openFile'],
       filters: [
-        { name: 'Text File', extensions: ['txt'] },
-        { name: 'All Files', extensions: ['*'] }
+        { name: i18n.t('dialog.textFile'), extensions: ['txt'] },
+        { name: i18n.t('dialog.allFiles'), extensions: ['*'] }
       ]
     }
 
@@ -279,7 +280,7 @@ class Ipc {
 
   async exportTextFile (event, contents) {
     const result = await electron.dialog.showSaveDialog({
-      filters: [{ name: 'Plain Text File', extensions: ['txt'] }]
+      filters: [{ name: i18n.t('dialog.plainText'), extensions: ['txt'] }]
     })
 
     if (!result.filePath || result.canceled) return

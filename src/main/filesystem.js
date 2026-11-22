@@ -3,6 +3,7 @@ const path = require('path')
 
 const queue = require('./queue.js')
 const shared = require('./shared.js')
+const i18n = require('./i18n.js')
 const downloader = require('./downloader.js')
 const cardutil = require('../shared/card.js')
 const { nativeImage } = require('electron')
@@ -176,9 +177,9 @@ class Filesystem {
     const remaining = info.queue.tasks.length
 
     if (remaining > 1) {
-      shared.popup('Download Image', `[${identifier}]`, `Queue: ${info.queue.tasks.length}`, info.percent)
+      shared.popup(i18n.t('popup.downloadImage'), `[${identifier}]`, i18n.t('popup.queue', info.queue.tasks.length), info.percent)
     } else {
-      shared.popup('Download Image', `[${identifier}]`, small, info.percent)
+      shared.popup(i18n.t('popup.downloadImage'), `[${identifier}]`, small, info.percent)
     }
   }
 
@@ -290,14 +291,14 @@ class Filesystem {
       /* check if the card is an existing one */
       if (card.fsurl && fs.existsSync(card.fsurl)) {
         /* move or update existing card */
-        shared.popup(keepImage ? 'Move Card' : 'Update Card', `[${identifier}]`)
+        shared.popup(i18n.t(keepImage ? 'popup.moveCard' : 'popup.updateCard'), `[${identifier}]`)
         fs.renameSync(card.fsurl, fsurl)
 
         /* update image */
         if (!keepImage) fs.copyFileSync(await this.image(card, false, force), fsurl)
       } else if (card.image) {
         /* write imagedata from json object to fsurl */
-        shared.popup('Write Card', `[${identifier}]`)
+        shared.popup(i18n.t('popup.writeCard'), `[${identifier}]`)
         const fd = fs.openSync(fsurl, 'w')
         fs.writeSync(fd, card.image)
         fs.closeSync(fd)
@@ -305,7 +306,7 @@ class Filesystem {
         delete card.image
       } else {
         /* create a new card on the new location/filename */
-        shared.popup('Add Card', `[${identifier}]`)
+        shared.popup(i18n.t('popup.addCard'), `[${identifier}]`)
         const image = await this.image(card)
         fs.copyFileSync(image, fsurl)
       }
