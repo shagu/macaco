@@ -84,6 +84,7 @@ class Ipc {
       ...current,
       language: values.language,
       currency: values.currency,
+      uiLanguage: values.uiLanguage,
       emptyFolders: !!values.emptyFolders
     })
 
@@ -316,6 +317,11 @@ class Ipc {
 
     electron.ipcMain.handle('import-textfile', this.importTextFile)
     electron.ipcMain.handle('export-textfile', this.exportTextFile)
+
+    // the preload reads this before the page scripts run
+    electron.ipcMain.on('get-settings-sync', (event) => {
+      event.returnValue = settings.read()
+    })
 
     electron.ipcMain.handle('get-settings', this.getSettings)
     electron.ipcMain.handle('set-settings', this.setSettings)

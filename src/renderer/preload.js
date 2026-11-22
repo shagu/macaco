@@ -1,5 +1,8 @@
 const { ipcRenderer } = require('electron')
 
+// settings are needed before the page scripts render their texts
+window.macacoSettings = ipcRenderer.sendSync('get-settings-sync')
+
 window.addEventListener('DOMContentLoaded', () => {
   // list of all events sent from main process to frontend
   const events = [

@@ -27,11 +27,19 @@ const macaco = {
   languages:
     require('../shared/languages.js'),
 
-  settings: {
+  locale:
+    require('../shared/locale/index.js'),
+
+  settings: window.macacoSettings || {
     path: '',
     language: 'de',
     currency: 'eur',
+    uiLanguage: 'en',
     emptyFolders: false
+  },
+
+  t: (key, ...args) => {
+    return macaco.locale.translate(macaco.settings.uiLanguage, key, ...args)
   },
 
   collection: {

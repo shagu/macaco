@@ -4,71 +4,78 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   static shadow = null
 
   static template = html`
-    <div id="title">Settings</div>
+    <div id="title">${macaco.t('settings.title')}</div>
     <hr/>
 
-    <div class="section">Library</div>
+    <div class="section">${macaco.t('settings.general')}</div>
     <div class="row">
-      <div class="label">Collection</div>
+      <div class="label">${macaco.t('settings.uiLanguage')}</div>
+      <div class="control"><select id="uiLanguage"></select></div>
+    </div>
+    <div class="hint">${macaco.t('settings.uiLanguageHint')}</div>
+
+    <div class="section">${macaco.t('settings.library')}</div>
+    <div class="row">
+      <div class="label">${macaco.t('settings.collection')}</div>
       <div class="value" id="path"></div>
     </div>
     <div class="row">
       <div class="label"></div>
-      <div class="control"><m-button id="browse">Change Collection</m-button></div>
+      <div class="control"><m-button id="browse">${macaco.t('settings.change')}</m-button></div>
     </div>
     <div class="row">
-      <div class="label">Empty Folders</div>
+      <div class="label">${macaco.t('settings.emptyFolders')}</div>
       <div class="control">
         <label class="check">
           <input type="checkbox" id="emptyFolders"/>
-          show folders without cards
+          ${macaco.t('settings.showEmpty')}
         </label>
       </div>
     </div>
-    <div class="hint">Hidden folders show up while cards are dragged.</div>
+    <div class="hint">${macaco.t('settings.emptyHint')}</div>
 
-    <div class="section">Cards</div>
+    <div class="section">${macaco.t('settings.cards')}</div>
     <div class="row">
-      <div class="label">Language</div>
+      <div class="label">${macaco.t('settings.language')}</div>
       <div class="control"><select id="language"></select></div>
     </div>
-    <div class="hint">Default for new cards.</div>
+    <div class="hint">${macaco.t('settings.languageHint')}</div>
     <div class="row">
-      <div class="label">Currency</div>
+      <div class="label">${macaco.t('settings.currency')}</div>
       <div class="control">
         <select id="currency">
-          <option value="eur">Euro (Cardmarket)</option>
-          <option value="usd">Dollar (CardKingdom)</option>
+          <option value="eur">${macaco.t('settings.currencyEur')}</option>
+          <option value="usd">${macaco.t('settings.currencyUsd')}</option>
         </select>
       </div>
     </div>
-    <div class="hint">Vendor used for grid, footer and statistics.</div>
+    <div class="hint">${macaco.t('settings.currencyHint')}</div>
 
-    <div class="section">Maintenance</div>
+    <div class="section">${macaco.t('settings.maintenance')}</div>
     <div id="summary"></div>
 
     <div id="actions">
       <div class="action" id="brokenRow">
         <div class="text" id="brokenLabel"></div>
-        <m-button id="repairAll">Repair</m-button>
+        <m-button id="repairAll">${macaco.t('settings.repair')}</m-button>
       </div>
       <div id="broken"></div>
 
       <div class="action" id="placeholderRow">
         <div class="text" id="placeholdersLabel"></div>
-        <m-button id="deletePlaceholders">Delete</m-button>
+        <m-button id="deletePlaceholders">${macaco.t('settings.delete')}</m-button>
       </div>
       <div class="action" id="unusedRow">
         <div class="text" id="unusedLabel"></div>
-        <m-button id="deleteUnused">Delete</m-button>
+        <m-button id="deleteUnused">${macaco.t('settings.delete')}</m-button>
       </div>
-      <div id="allGood">Nothing to clean up.</div>
+      <div id="allGood">${macaco.t('settings.clean')}</div>
     </div>
 
     <hr/>
 
     <div id="footer">
-      <m-button id="save">Save</m-button>
+      <m-button id="save">${macaco.t('settings.save')}</m-button>
     </div>
   `
 
@@ -220,15 +227,18 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   }
 
   fill (settings) {
-    this.dom.path.innerHTML = settings.path || 'Not selected'
+    this.dom.path.innerHTML = settings.path || macaco.t('settings.notSelected')
+    this.dom.uiLanguage.value = settings.uiLanguage || 'en'
     this.dom.language.value = settings.language
     this.dom.currency.value = settings.currency
     this.dom.emptyFolders.checked = !!settings.emptyFolders
   }
 
   save (parent) {
+    const previous = macaco.settings.uiLanguage
     const values = {
       ...macaco.settings,
+      uiLanguage: this.dom.uiLanguage.value,
       language: this.dom.language.value,
       currency: this.dom.currency.value,
       emptyFolders: this.dom.emptyFolders.checked
@@ -238,10 +248,15 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     macaco.settings = values
     macaco.events.invoke('update-settings', values)
 
+    const reload = values.uiLanguage !== previous
+
     macaco.ipc.invoke('set-settings', values).then((settings) => {
       if (!settings) return
       macaco.settings = settings
       macaco.events.invoke('update-settings', settings)
+
+      // the texts are rendered once, so a language change needs a reload
+      if (reload && settings.uiLanguage === values.uiLanguage) window.location.reload()
     })
 
     parent.hide()
@@ -250,7 +265,7 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   /* maintenance */
 
   refresh () {
-    this.dom.summary.innerText = 'checking the collection...'
+    this.dom.summary.innerText = macaco.t('settings.checking')
 
     return macaco.ipc.invoke('cache-check').then((report) => {
       this.report = report || { entries: [], broken: [] }
@@ -266,10 +281,10 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     const total = entries.reduce((sum, entry) => sum + entry.size, 0)
     const cards = macaco.collection.contents ? Object.values(macaco.collection.contents).reduce((sum, list) => sum + list.length, 0) : 0
 
-    this.dom.summary.innerText = `Checked ${cards} cards and ${entries.length} cached images (${this.unit(total)}).`
+    this.dom.summary.innerText = macaco.t('settings.checked', cards, entries.length, this.unit(total))
 
     this.dom.brokenRow.style.display = broken.length ? 'flex' : 'none'
-    this.dom.brokenLabel.innerText = `${broken.length} card${broken.length === 1 ? '' : 's'} without a usable image`
+    this.dom.brokenLabel.innerText = macaco.t('settings.broken', broken.length)
 
     this.dom.broken.innerHTML = ''
 
@@ -292,17 +307,17 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     }
 
     this.dom.placeholderRow.style.display = problems.length ? 'flex' : 'none'
-    this.dom.placeholdersLabel.innerText = `${problems.length} cached file${problems.length === 1 ? '' : 's'} empty or broken`
+    this.dom.placeholdersLabel.innerText = macaco.t('settings.brokenCache', problems.length)
 
     this.dom.unusedRow.style.display = unused.length ? 'flex' : 'none'
-    this.dom.unusedLabel.innerText = `${unused.length} cached file${unused.length === 1 ? '' : 's'} not used by this collection (${this.unit(unused.reduce((sum, entry) => sum + entry.size, 0))})`
+    this.dom.unusedLabel.innerText = macaco.t('settings.unused', unused.length, this.unit(unused.reduce((sum, entry) => sum + entry.size, 0)))
 
     const clean = broken.length === 0 && problems.length === 0 && unused.length === 0
     this.dom.allGood.style.display = clean ? 'block' : 'none'
   }
 
   repair (cards) {
-    this.dom.summary.innerText = `downloading ${cards.length} image${cards.length === 1 ? '' : 's'}...`
+    this.dom.summary.innerText = macaco.t('settings.downloading', cards.length)
 
     const queries = cards.map((card) => ({
       edition: card.edition,
@@ -320,7 +335,7 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   remove (names) {
     if (!names.length) return
 
-    this.dom.summary.innerText = 'deleting...'
+    this.dom.summary.innerText = macaco.t('settings.deleting')
 
     return macaco.ipc.invoke('cache-delete', names).then(() => this.refresh())
   }
@@ -361,6 +376,14 @@ export default class UIWindowOverlaySettings extends HTMLElement {
 
     for (const e of this.shadow.querySelectorAll('*')) {
       if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
+    }
+
+    // interface languages, see shared/locale/index.js
+    for (const language of macaco.locale.uiLanguages) {
+      const option = document.createElement('option')
+      option.value = language.code
+      option.text = language.name
+      this.dom.uiLanguage.appendChild(option)
     }
 
     // one language list for the sidebar and the settings, see shared/languages.js

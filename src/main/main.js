@@ -30,8 +30,9 @@ electron.app.whenReady().then(async () => {
   shared.userdir = userdir
   shared.window = window
 
-  // setup content
+  // setup content, handlers first so the preload can read the settings synchronously
   window.setMenu(null)
+  ipc.register()
   window.loadFile(path.join(rootdir, 'src', 'renderer', 'window.html'))
 
   // open the collection path given on the command line or the last one used,
@@ -44,7 +45,8 @@ electron.app.whenReady().then(async () => {
   const target = args[0] || settings.read().path
 
   if (target) {
-    window.webContents.once('did-finish-load', () => {
+    // fires again when the renderer reloads, so the collection comes back
+    window.webContents.on('did-finish-load', () => {
       if (!fs.existsSync(target)) {
         console.error(`Collection folder not found: ${target}`)
         return
@@ -79,7 +81,4 @@ electron.app.whenReady().then(async () => {
     // now we can reset back to 'system' in order to refresh current mode
     electron.nativeTheme.themeSource = 'system'
   })
-
-  /* IPC */
-  ipc.register()
 })

@@ -8,6 +8,7 @@ const defaults = {
   path: '',
   language: 'de',
   currency: 'eur',
+  uiLanguage: 'en',
   emptyFolders: false
 }
 
