@@ -69,10 +69,10 @@ export default class UIWindowContext extends HTMLElement {
     const cards = state.cards
     const plural = cards.length > 1 ? 's' : ''
 
-    this.entry('Open Image', () => macaco.events.invoke('set-overlay-image', state.image))
-    this.entry(`Download Image${plural}`, () => macaco.ipc.invoke('download-images', cards))
-    this.entry('Move to Folder', () => this.folders(), false)
-    this.entry(`Delete ${cards.length} Card${plural}`, () => this.remove(cards))
+    this.entry(macaco.t('context.open'), () => macaco.events.invoke('set-overlay-image', state.image))
+    this.entry(macaco.t(plural ? 'context.downloadMany' : 'context.download'), () => macaco.ipc.invoke('download-images', cards))
+    this.entry(macaco.t('context.move'), () => this.folders(), false)
+    this.entry(macaco.t('context.delete', cards.length), () => this.remove(cards))
 
     this.style.display = 'block'
     this.position()
@@ -93,17 +93,17 @@ export default class UIWindowContext extends HTMLElement {
 
   remove (cards) {
     macaco.events.invoke('set-overlay-dialog', {
-      title: 'Delete Cards',
-      label: `Do you really want to delete <b>${cards.length}</b> card${cards.length > 1 ? 's' : ''}?`,
+      title: macaco.t('context.deleteTitle'),
+      label: macaco.t('context.deleteLabel', cards.length),
       yes: {
-        label: 'Yes',
+        label: macaco.t('common.yes'),
         function: (ev) => {
           macaco.events.invoke('set-statistics-selection', [])
           macaco.ipc.invoke('delete-card', cards)
         }
       },
       no: {
-        label: 'Cancel',
+        label: macaco.t('common.cancel'),
         function: (ev) => {}
       }
     })

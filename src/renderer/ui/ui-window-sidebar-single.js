@@ -10,28 +10,28 @@ export default class UIWindowSidebarSingle extends HTMLElement {
       </div>
 
       <div>
-        <m-button id="add-card">Add Card</m-button>
+        <m-button id="add-card">${macaco.t('sidebar.add')}</m-button>
       </div>
 
       <m-grid horizontal=1>
-        <div class="left" id="edition-label">Edition:</div>
+        <div class="left" id="edition-label">${macaco.t('sidebar.edition')}</div>
         <div class="right"><m-input id="edition-input" type="text" placeholder="Edition (e.g: MH2)"/></div>
       </m-grid>
 
       <m-grid horizontal=1>
-        <div class="left" id="number-label">Number:</div>
+        <div class="left" id="number-label">${macaco.t('sidebar.number')}</div>
         <div class="right"><m-input id="number-input" type="text" placeholder="Number (e.g: 123)" /></div>
       </m-grid>
 
       <m-grid horizontal=1>
-        <div class="left" id="language-label">Language:</div>
+        <div class="left" id="language-label">${macaco.t('sidebar.language')}</div>
         <div class="right">
           <select id="language-input" name="language"></select>
         </div>
       </m-grid>
 
       <m-grid horizontal=1>
-        <div class="left" id="foil-label">Foil:</div>
+        <div class="left" id="foil-label">${macaco.t('sidebar.foil')}</div>
         <div class="right">
           <input id="foil-input" type="checkbox" />
         </div>
@@ -39,12 +39,12 @@ export default class UIWindowSidebarSingle extends HTMLElement {
 
       <m-grid horizontal=1>
         <div class="left" id="price-cm-label">Card Market</div>
-        <div class="right" id="price-cm-value">N/A</div>
+        <div class="right" id="price-cm-value">${macaco.t('common.na')}</div>
       </m-grid>
 
       <m-grid horizontal=1>
         <div class="left" id="price-ck-label">Card Kingdom</div>
-        <div class="right" id="price-ck-value">N/A</div>
+        <div class="right" id="price-ck-value">${macaco.t('common.na')}</div>
       </m-grid>
 
       <div id="metadata"></div>
@@ -212,7 +212,7 @@ export default class UIWindowSidebarSingle extends HTMLElement {
       this.dom.image.src = card.preview || card.fsurl
       if (card.mtime) this.dom.image.src += '?d=' + card.mtime
 
-      const name = macaco.getLocale(card, 'name') || 'Unknown Card'
+      const name = macaco.getLocale(card, 'name') || macaco.t('common.unknownCard')
       const type = macaco.getLocale(card, 'type')
       const flavor = macaco.getLocale(card, 'flavor') || false
       const text = macaco.getTextHtml(macaco.getLocale(card, 'text'))
@@ -238,20 +238,20 @@ export default class UIWindowSidebarSingle extends HTMLElement {
         this.dom['price-ck-value'].innerHTML = `${ck.toFixed(2)} $`
         this.dom['price-ck-value'].style.color = macaco.cards.priceColor(ck) || 'var(--font-normal)'
       } else {
-        this.dom['price-cm-value'].innerHTML = 'N/A'
+        this.dom['price-cm-value'].innerHTML = macaco.t('common.na')
         this.dom['price-cm-value'].style.color = 'var(--font-normal)'
 
-        this.dom['price-ck-value'].innerHTML = 'N/A'
+        this.dom['price-ck-value'].innerHTML = macaco.t('common.na')
         this.dom['price-ck-value'].style.color = 'var(--font-normal)'
       }
     } else {
       this.dom.image.src = '../../assets/cards/background.jpg'
       this.dom.metadata.innerHTML = ''
 
-      this.dom['price-cm-value'].innerHTML = 'N/A'
+      this.dom['price-cm-value'].innerHTML = macaco.t('common.na')
       this.dom['price-cm-value'].style.color = 'var(--font-normal)'
 
-      this.dom['price-ck-value'].innerHTML = 'N/A'
+      this.dom['price-ck-value'].innerHTML = macaco.t('common.na')
       this.dom['price-ck-value'].style.color = 'var(--font-normal)'
     }
   }
@@ -312,12 +312,12 @@ export default class UIWindowSidebarSingle extends HTMLElement {
         this.dom['number-input'].value = card.number
         this.dom['language-input'].value = card.language
         this.dom['foil-input'].checked = card.foil
-        this.dom['add-card'].innerHTML = 'Update Card'
+        this.dom['add-card'].innerHTML = macaco.t('sidebar.update')
       } else {
         this.dom['edition-input'].value = ''
         this.dom['number-input'].value = ''
         this.dom['foil-input'].checked = false
-        this.dom['add-card'].innerHTML = 'Add Card'
+        this.dom['add-card'].innerHTML = macaco.t('sidebar.add')
       }
 
       this.set_card(card)

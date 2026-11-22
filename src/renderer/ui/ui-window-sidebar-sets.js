@@ -162,7 +162,7 @@ export default class UIWindowSidebarSets extends HTMLElement {
     if (data.owned) {
       const owned = document.createElement('div')
       owned.className = 'line'
-      owned.textContent = 'in your collection'
+      owned.textContent = macaco.t('sets.owned')
       content.appendChild(owned)
     }
 

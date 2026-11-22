@@ -111,7 +111,7 @@ export default class UIWindowSidebarMulti extends HTMLElement {
 
         const etitle = document.createElement('div')
         etitle.classList = 'title'
-        etitle.innerHTML = name || 'Unknown Card'
+        etitle.innerHTML = name || macaco.t('common.unknownCard')
 
         const emana = document.createElement('div')
         emana.classList = 'mana'

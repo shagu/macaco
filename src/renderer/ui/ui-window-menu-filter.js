@@ -4,9 +4,9 @@ export default class UIWindowMenuFilter extends HTMLElement {
   static shadow = null
 
   static template = html`
-    <div class="menu-segment-title">Filter</div>
+    <div class="menu-segment-title">${macaco.t('filter.title')}</div>
     <m-grid horizontal="1" gap="1px">
-      <div class="menu-multi-label">Manacost</div>
+      <div class="menu-multi-label">${macaco.t('filter.manacost')}</div>
       <div><m-button id="filter-mana-0">0</m-button></div>
       <div><m-button id="filter-mana-1">1</m-button></div>
       <div><m-button id="filter-mana-2">2</m-button></div>
@@ -20,15 +20,15 @@ export default class UIWindowMenuFilter extends HTMLElement {
     </m-grid>
 
     <m-grid horizontal="1" gap="1px">
-      <div class="menu-multi-label">Rarity</div>
-      <div><m-button id="filter-rarity-common">Common</m-button></div>
-      <div><m-button id="filter-rarity-uncommon">Uncommon</m-button></div>
-      <div><m-button id="filter-rarity-rare">Rare</m-button></div>
-      <div><m-button id="filter-rarity-mythic">Mythic</m-button></div>
+      <div class="menu-multi-label">${macaco.t('filter.rarity')}</div>
+      <div><m-button id="filter-rarity-common">${macaco.t('filter.common')}</m-button></div>
+      <div><m-button id="filter-rarity-uncommon">${macaco.t('filter.uncommon')}</m-button></div>
+      <div><m-button id="filter-rarity-rare">${macaco.t('filter.rare')}</m-button></div>
+      <div><m-button id="filter-rarity-mythic">${macaco.t('filter.mythic')}</m-button></div>
     </m-grid>
 
     <m-grid horizontal="1" gap="1px">
-      <div class="menu-multi-label">Type</div>
+      <div class="menu-multi-label">${macaco.t('filter.type')}</div>
       <div><m-button title="Instant" id="filter-type-instant">${macaco.icons.white}</m-button></div>
       <div><m-button title="Sorcery" id="filter-type-sorcery">${macaco.icons.sorcery}</m-button></div>
       <div><m-button title="Creature" id="filter-type-creature">${macaco.icons.creature}</m-button></div>
@@ -38,29 +38,29 @@ export default class UIWindowMenuFilter extends HTMLElement {
       <div><m-button title="Land" id="filter-type-land">${macaco.icons.land}</m-button></div>
     </m-grid>
 
-    <div class="menu-segment-title">Sort</div>
+    <div class="menu-segment-title">${macaco.t('filter.sort')}</div>
     <m-grid horizontal="1" gap="1px">
-      <div class="menu-multi-label">Sort by</div>
-      <div><m-button id="sort-name">Name</m-button></div>
-      <div><m-button id="sort-color">Color</m-button></div>
-      <div><m-button id="sort-cmc">Mana</m-button></div>
-      <div><m-button id="sort-rarity">Rarity</m-button></div>
-      <div><m-button id="sort-price">Price</m-button></div>
-      <div><m-button id="sort-count">Count</m-button></div>
-      <div><m-button id="sort-edition">Edition</m-button></div>
+      <div class="menu-multi-label">${macaco.t('filter.sortBy')}</div>
+      <div><m-button id="sort-name">${macaco.t('filter.name')}</m-button></div>
+      <div><m-button id="sort-color">${macaco.t('filter.color')}</m-button></div>
+      <div><m-button id="sort-cmc">${macaco.t('filter.mana')}</m-button></div>
+      <div><m-button id="sort-rarity">${macaco.t('filter.rarity')}</m-button></div>
+      <div><m-button id="sort-price">${macaco.t('filter.price')}</m-button></div>
+      <div><m-button id="sort-count">${macaco.t('filter.count')}</m-button></div>
+      <div><m-button id="sort-edition">${macaco.t('filter.edition')}</m-button></div>
     </m-grid>
 
     <m-grid horizontal="1" gap="1px">
-      <div class="menu-multi-label">Sort order</div>
-      <div><m-button id="sort-mode-asc">▲ Ascending</m-button></div>
-      <div><m-button id="sort-mode-desc">▼ Descending</m-button></div>
+      <div class="menu-multi-label">${macaco.t('filter.sortOrder')}</div>
+      <div><m-button id="sort-mode-asc">${macaco.t('filter.ascending')}</m-button></div>
+      <div><m-button id="sort-mode-desc">${macaco.t('filter.descending')}</m-button></div>
     </m-grid>
 
-    <div class="menu-segment-title">Group</div>
+    <div class="menu-segment-title">${macaco.t('filter.group')}</div>
     <m-grid horizontal="1" gap="1px">
-      <div class="menu-multi-label">Group by</div>
-      <div><m-button id="group-mode-id">Identical Cards</m-button></div>
-      <div><m-button id="group-mode-name">Same Name</m-button></div>
+      <div class="menu-multi-label">${macaco.t('filter.groupBy')}</div>
+      <div><m-button id="group-mode-id">${macaco.t('filter.identical')}</m-button></div>
+      <div><m-button id="group-mode-name">${macaco.t('filter.sameName')}</m-button></div>
     </m-grid>
   `
 

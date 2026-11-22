@@ -10,8 +10,8 @@ export default class UIWindowHeader extends HTMLElement {
     </div>
 
     <m-toggle id="mode" value="collection"> <!-- collection or set browser -->
-      <button type="button" value="collection" title="Collection">${macaco.icons.collection}</button>
-      <button type="button" value="sets" title="Set Browser">${macaco.icons.sets}</button>
+      <button type="button" value="collection" title="${macaco.t('mode.collection')}">${macaco.icons.collection}</button>
+      <button type="button" value="sets" title="${macaco.t('mode.sets')}">${macaco.icons.sets}</button>
     </m-toggle>
 
     <div> <!-- mana icon buttons -->
@@ -25,7 +25,7 @@ export default class UIWindowHeader extends HTMLElement {
     </div>
 
     <div> <!-- toolbar search -->
-      <m-input id="search" type="text" placeholder="Search..." disabled/>
+      <m-input id="search" type="text" placeholder="${macaco.t('search.placeholder')}" disabled/>
     </div>
 
     <div> <!-- toolbar menu buttons -->

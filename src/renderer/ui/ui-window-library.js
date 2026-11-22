@@ -5,13 +5,13 @@ export default class UIWindowLibrary extends HTMLElement {
 
   static template = html`
     <div id='container-box'>
-      <input type='text' id='folder-input' value='Create New Folder'/>
+      <input type='text' id='folder-input' value="${macaco.t('library.newFolder')}"/>
       <hr/>
       <div id="folders"></div>
     </div>
 
     <div id='sets-box'>
-      <input type='text' id='set-filter' placeholder='Filter sets'/>
+      <input type='text' id='set-filter' placeholder="${macaco.t('library.filterSets')}"/>
       <hr/>
       <div id="setlist"></div>
     </div>
@@ -132,7 +132,7 @@ export default class UIWindowLibrary extends HTMLElement {
 
     this.dom['folder-input'].onblur = (e) => {
       this.dom['folder-input'].classList.remove('active')
-      this.dom['folder-input'].value = 'Create New Folder'
+      this.dom['folder-input'].value = macaco.t('library.newFolder')
       this.dom['folder-input'].blur()
     }
 

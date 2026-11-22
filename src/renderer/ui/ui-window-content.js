@@ -5,10 +5,10 @@ export default class UIWindowContent extends HTMLElement {
 
   static template = html`
     <div id="sets-toolbar">
-      <m-button id="sets-all" class="checked">All</m-button>
-      <m-button id="sets-missing">Missing</m-button>
-      <m-button id="sets-owned">Owned</m-button>
-      <m-button id="sets-download" disabled>All images present</m-button>
+      <m-button id="sets-all" class="checked">${macaco.t('content.all')}</m-button>
+      <m-button id="sets-missing">${macaco.t('content.missing')}</m-button>
+      <m-button id="sets-owned">${macaco.t('content.owned')}</m-button>
+      <m-button id="sets-download" disabled>${macaco.t('content.present')}</m-button>
       <span id="sets-summary"></span>
     </div>
 
@@ -17,9 +17,9 @@ export default class UIWindowContent extends HTMLElement {
         <div id="icon">
           <img src="../../icon.png"/>
         </div>
-        <div id="header">Magic Card Collection</div>
+        <div id="header">${macaco.t('content.title')}</div>
         <div id="text">
-          Open an existing collection folder or create a new folder, where your collection should be stored at.
+          ${macaco.t('content.welcome')}
         </div>
       </div>
       <div id="select-rect"></div>
@@ -262,17 +262,17 @@ export default class UIWindowContent extends HTMLElement {
           /* show dialog */
 
           const dialog = {
-            title: 'Delete Cards',
-            label: `Do you really want to delete <b>${selection.length}</b> card${selection.length > 1 ? 's' : ''}?`,
+            title: macaco.t('context.deleteTitle'),
+            label: macaco.t('context.deleteLabel', selection.length),
             yes: {
-              label: 'Yes',
+              label: macaco.t('common.yes'),
               function: (ev) => {
                 macaco.events.invoke('set-statistics-selection', [])
                 macaco.ipc.invoke('delete-card', selection)
               }
             },
             no: {
-              label: 'Cancel',
+              label: macaco.t('common.cancel'),
               function: (ev) => {}
             }
           }
@@ -428,7 +428,7 @@ export default class UIWindowContent extends HTMLElement {
 
       this.dom['sets-download'].toggleAttribute('disabled', !missing)
       if (!this.downloading) {
-        this.dom['sets-download'].textContent = missing ? `Download ${missing} missing images` : 'All images present'
+        this.dom['sets-download'].textContent = missing ? macaco.t('content.download', missing) : macaco.t('content.present')
       }
     }
 
@@ -439,18 +439,18 @@ export default class UIWindowContent extends HTMLElement {
     this.dom['sets-download'].onclick = (ev) => {
       this.downloading = true
       this.dom['sets-download'].toggleAttribute('disabled', true)
-      this.dom['sets-download'].textContent = 'Downloading...'
+      this.dom['sets-download'].textContent = macaco.t('content.downloading')
       macaco.sets.download()
     }
 
     macaco.ipc.register('browser-progress', (ev, info) => {
       if (info.done < info.total) {
-        this.dom['sets-download'].textContent = `Downloading ${info.done} / ${info.total}`
+        this.dom['sets-download'].textContent = macaco.t('content.progress', info.done, info.total)
         return
       }
 
       this.downloading = false
-      this.dom['sets-download'].textContent = info.total ? 'All images present' : 'No missing images'
+      this.dom['sets-download'].textContent = info.total ? macaco.t('content.present') : macaco.t('content.nothing')
 
       // reload the set so the fetched images show up
       if (info.edition === macaco.sets.edition) macaco.sets.select(info.edition)

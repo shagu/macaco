@@ -11,14 +11,14 @@ export default class UIWindowMenuStatistics extends HTMLElement {
 
     <!-- Mana -->
     <m-grid vertical=1>
-      <div class=header>Mana</div>
+      <div class=header>${macaco.t('stats.mana')}</div>
       <m-grid horizontal=1 id=mana-diagram></m-grid>
       <m-grid horizontal=1 id=mana-average></m-grid>
     </m-grid>
 
     <!-- Price -->
     <m-grid vertical=1 id=card-prices>
-      <div class=header>Price</div>
+      <div class=header>${macaco.t('stats.price')}</div>
       <m-grid horizontal=1 id=price-total></m-grid>
       <m-grid horizontal=1 id=price-average></m-grid>
     </m-grid>
@@ -133,7 +133,7 @@ export default class UIWindowMenuStatistics extends HTMLElement {
     // folder title and icon
     if (stats.icon && stats.title) {
       this.dom.icon.innerHTML = `<img src="../../assets/mana/${stats.icon}.png" />`
-      this.dom.title.innerHTML = stats.title || 'N/A'
+      this.dom.title.innerHTML = stats.title || macaco.t('common.na')
     }
 
     // mana curve diagram
@@ -185,8 +185,8 @@ export default class UIWindowMenuStatistics extends HTMLElement {
     if (stats.mana.avg) {
       const frame = this.shadow.getElementById('mana-average')
       frame.innerHTML = `
-        <div class=label>Average Mana</div>
-        <div class=content id=avg_mana>${stats.mana.avg ? stats.mana.avg.toFixed(1) : 'N/A'}</div>
+        <div class=label>${macaco.t('stats.averageMana')}</div>
+        <div class=content id=avg_mana>${stats.mana.avg ? stats.mana.avg.toFixed(1) : macaco.t('common.na')}</div>
       `
     }
 
@@ -194,10 +194,10 @@ export default class UIWindowMenuStatistics extends HTMLElement {
     if (stats.types && stats.cards) {
       const frame = this.shadow.getElementById('card-types')
       frame.innerHTML = `
-        <div class=header>Cards</div>
+        <div class=header>${macaco.t('stats.cards')}</div>
 
         <m-grid horizontal=1>
-          <div class=label>Total</div>
+          <div class=label>${macaco.t('stats.total')}</div>
           <div class=content>${stats.cards}</div>
         </m-grid>
       `
@@ -221,13 +221,13 @@ export default class UIWindowMenuStatistics extends HTMLElement {
     if (stats.price) {
       const total = this.shadow.getElementById('price-total')
       total.innerHTML = `
-        <div class=label>Total</div>
-        <div class=content>${stats.price.sum ? stats.price.sum.toFixed(2) : 'N/A'}${macaco.cards.symbol(macaco.settings.currency)}</div>
+        <div class=label>${macaco.t('stats.total')}</div>
+        <div class=content>${stats.price.sum ? stats.price.sum.toFixed(2) : macaco.t('common.na')}${macaco.cards.symbol(macaco.settings.currency)}</div>
       `
       const average = this.shadow.getElementById('price-average')
       average.innerHTML = `
-        <div class=label>Average</div>
-        <div class=content>${stats.price.avg ? stats.price.avg.toFixed(2) : 'N/A'}${macaco.cards.symbol(macaco.settings.currency)}</div>
+        <div class=label>${macaco.t('stats.average')}</div>
+        <div class=content>${stats.price.avg ? stats.price.avg.toFixed(2) : macaco.t('common.na')}${macaco.cards.symbol(macaco.settings.currency)}</div>
       `
     }
   }

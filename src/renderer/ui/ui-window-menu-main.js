@@ -4,11 +4,11 @@ export default class UIWindowMenuMain extends HTMLElement {
   static shadow = null
 
   static template = html`
-    <m-button id="metadata">Update Macaco Metadata</m-button>
-    <m-button id="importDelver" disabled>Import DelverLens Backup</m-button>
-    <m-button id="importTextFile" disabled>Import Text File</m-button>
-    <m-button id="exportTextFile" disabled>Export Text File</m-button>
-    <m-button id="settings">Settings</m-button>
+    <m-button id="metadata">${macaco.t('menu.metadata')}</m-button>
+    <m-button id="importDelver" disabled>${macaco.t('menu.importDelver')}</m-button>
+    <m-button id="importTextFile" disabled>${macaco.t('menu.importText')}</m-button>
+    <m-button id="exportTextFile" disabled>${macaco.t('menu.exportText')}</m-button>
+    <m-button id="settings">${macaco.t('menu.settings')}</m-button>
   `
 
   static style = css`
@@ -67,14 +67,14 @@ export default class UIWindowMenuMain extends HTMLElement {
 
     this.dom.exportTextFile.onclick = (e) => {
       const dialog = {
-        title: 'Export Text File',
-        label: 'Would you like to export the current folder or the entire collection?',
+        title: macaco.t('dialog.exportTitle'),
+        label: macaco.t('dialog.exportLabel'),
         yes: {
-          label: 'Collection',
+          label: macaco.t('dialog.exportCollection'),
           function: (ev) => { macaco.ipc.invoke('export-textfile', macaco.collection.contents) }
         },
         no: {
-          label: 'Folder',
+          label: macaco.t('dialog.exportFolder'),
           function: (ev) => { macaco.ipc.invoke('export-textfile', macaco.collection.contents[macaco.collection.folder]) }
         }
       }

@@ -153,7 +153,7 @@ export default class UIWindowLibraryFolder extends HTMLElement {
   connectedCallback () {
     // the root is named after the collection folder, not after its path
     const root = (macaco.collection.path || '').split('/').filter(Boolean).pop()
-    this.dom.label.innerHTML = this.path === '.' ? (root || 'Collection') : this.path
+    this.dom.label.innerHTML = this.path === '.' ? (root || macaco.t('library.root')) : this.path
     this.dom.count.innerHTML = this.cards.length > 0 ? this.cards.length : ''
 
     if (this.cards.length > 0) {

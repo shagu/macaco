@@ -341,7 +341,7 @@ export default class UIWindowContentCard extends HTMLElement {
       price.innerHTML = `${worth.toFixed(2)}${macaco.cards.symbol(currency)}`
       price.style.color = macaco.cards.priceColor(worth) || '#fff'
     } else {
-      price.innerHTML = 'N/A'
+      price.innerHTML = macaco.t('common.na')
       price.style.color = '#555'
     }
 
