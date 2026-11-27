@@ -4,6 +4,11 @@ export default class UIWindowOverlay extends HTMLElement {
   static shadow = null
 
   static template = html`
+    <div id="bar">
+      <div id="title"></div>
+      <m-button id="bar-close">${macaco.icons.close}</m-button>
+    </div>
+
     <m-button id='close'>${macaco.icons.close}</m-button>
     <div id="popup"></div>
   `
@@ -30,20 +35,53 @@ export default class UIWindowOverlay extends HTMLElement {
       opacity: 1;
     }
 
-    #close {
-      position: absolute;
-      top: 2px;
-      right: 2px;
+    #bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
 
-      aspect-ratio: 1/1;
+      padding: 6px;
+      height: 36px;
+
+      background: var(--window-normal);
+      border-bottom: 1px var(--border-dark) solid;
+    }
+
+    :host(.bar) #bar {
+      display: flex;
+    }
+
+    :host(.bar) #close {
+      display: none;
+    }
+
+    #title {
+      font-size: larger;
+      padding-left: 4px;
+    }
+
+    #bar-close {
+      height: 26px !important;
+      width: 26px !important;
+      margin: auto 4px;
 
       display: grid;
       justify-items: center;
       align-items: center;
+    }
 
-      min-height: 22px !important;
-      min-width: 22px !important;
-      padding: 2px;
+    #close {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+
+      height: 26px !important;
+      width: 26px !important;
+
+      display: grid;
+      justify-items: center;
+      align-items: center;
     }
   `
 
@@ -60,6 +98,12 @@ export default class UIWindowOverlay extends HTMLElement {
       // create and set content element
       const content = document.createElement(`ui-window-overlay-${mode}`)
       this.dom.popup.appendChild(content)
+
+      // pages that carry a title get the title bar of the main window
+      const title = content.constructor.title
+      this.classList.toggle('bar', !!title)
+      this.dom.title.innerText = title ? macaco.t(title) : ''
+
       content.set(this, data, ...args)
     } else {
       this.hide()
@@ -99,6 +143,7 @@ export default class UIWindowOverlay extends HTMLElement {
     })
 
     this.dom.close.onclick = (ev) => { this.hide() }
+    this.dom['bar-close'].onclick = (ev) => { this.hide() }
 
     macaco.events.register('set-overlay-image', (ev, path) => {
       this.lastImage = path !== this.lastImage || !this.mode ? path : false

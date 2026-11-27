@@ -71,6 +71,7 @@ module.exports = {
   'common.na': 'N/D',
   'common.unknownCard': 'Carte inconnue',
   'sets.owned': 'dans ta collection',
+  'draw.title': 'Piocher sept',
   'settings.title': 'Paramètres',
   'settings.general': 'Général',
   'settings.library': 'Bibliothèque',

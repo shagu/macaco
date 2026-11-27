@@ -4,9 +4,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   static shadow = null
 
   static template = html`
-    <div id="title">${macaco.t('settings.title')}</div>
-    <hr/>
-
     <div class="section">${macaco.t('settings.general')}</div>
     <div class="row">
       <div class="label">${macaco.t('settings.uiLanguage')}</div>
@@ -85,11 +82,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       width: 520px;
       box-sizing: border-box;
       padding: 8px;
-    }
-
-    #title {
-      font-size: larger;
-      padding: 4px;
     }
 
     .section {
@@ -395,5 +387,7 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     }
   }
 }
+
+UIWindowOverlaySettings.title = 'settings.title'
 
 customElements.define('ui-window-overlay-settings', UIWindowOverlaySettings)

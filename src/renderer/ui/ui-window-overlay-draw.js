@@ -5,10 +5,6 @@ export default class UIWindowOverlayDraw extends HTMLElement {
 
   static template = html`
     <m-grid vertical="1">
-      <m-grid vertical="1">
-        <div id='label'>Draw Seven</div>
-      </m-grid>
-
       <m-grid horizontal="1">
         <m-grid class="card" vertical="1" id="slot-1">
           <img src="" id="slot-1-image"/>
@@ -54,7 +50,6 @@ export default class UIWindowOverlayDraw extends HTMLElement {
       </m-grid>
       <m-grid horizontal="1">
         <m-button id=mulligan>Mulligan</m-button>
-        <m-button id=close>Close</m-button>
       </m-grid>
 
     </m-grid>
@@ -85,11 +80,6 @@ export default class UIWindowOverlayDraw extends HTMLElement {
       max-height: 30vh;
 
       aspect-ratio: 2.5/3.5;
-    }
-
-    #label {
-      font-size: large;
-      color: var(--font-light);
     }
   `
 
@@ -136,10 +126,6 @@ export default class UIWindowOverlayDraw extends HTMLElement {
       macaco.events.invoke('set-overlay-draw', this.cards)
     }
 
-    this.dom.close.onclick = (ev) => {
-      parent.hide()
-    }
-
     macaco.events.invoke('update-overlay-draw', this.cards)
   }
 
@@ -155,5 +141,7 @@ export default class UIWindowOverlayDraw extends HTMLElement {
     }
   }
 }
+
+UIWindowOverlayDraw.title = 'draw.title'
 
 customElements.define('ui-window-overlay-draw', UIWindowOverlayDraw)

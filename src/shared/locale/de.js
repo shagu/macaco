@@ -71,6 +71,7 @@ module.exports = {
   'common.na': 'k. A.',
   'common.unknownCard': 'Unbekannte Karte',
   'sets.owned': 'in deiner Sammlung',
+  'draw.title': 'Sieben ziehen',
   'settings.title': 'Einstellungen',
   'settings.general': 'Allgemein',
   'settings.library': 'Bibliothek',

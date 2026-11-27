@@ -71,6 +71,7 @@ module.exports = {
   'common.na': 'N/D',
   'common.unknownCard': 'Carta sconosciuta',
   'sets.owned': 'nella tua collezione',
+  'draw.title': 'Pesca sette',
   'settings.title': 'Impostazioni',
   'settings.general': 'Generale',
   'settings.library': 'Libreria',

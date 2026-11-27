@@ -71,6 +71,7 @@ module.exports = {
   'common.na': 'N/D',
   'common.unknownCard': 'Carta desconocida',
   'sets.owned': 'en tu colección',
+  'draw.title': 'Robar siete',
   'settings.title': 'Ajustes',
   'settings.general': 'General',
   'settings.library': 'Biblioteca',
