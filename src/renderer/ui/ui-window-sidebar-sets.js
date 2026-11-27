@@ -156,7 +156,7 @@ export default class UIWindowSidebarSets extends HTMLElement {
 
     const meta = document.createElement('div')
     meta.className = 'line'
-    meta.textContent = [card.edition, card.number, data.rarity].filter(Boolean).join(' · ')
+    meta.textContent = [macaco.sets.name(card.edition), card.number, data.rarity].filter(Boolean).join(' · ')
     content.appendChild(meta)
 
     if (data.owned) {

@@ -244,13 +244,15 @@ export default class UIWindowLibrary extends HTMLElement {
     list.innerHTML = ''
 
     for (const set of this.sets) {
-      if (needle && !set.edition.toLowerCase().includes(needle)) continue
+      if (needle && !set.name.toLowerCase().includes(needle) && !set.edition.toLowerCase().includes(needle)) continue
 
       const row = document.createElement('div')
       row.className = macaco.sets.edition === set.edition ? 'active' : ''
 
       const name = document.createElement('span')
-      name.textContent = set.edition
+      name.className = 'name'
+      name.textContent = `${set.edition}: ${set.name}`
+      row.title = `${set.edition}: ${set.name}`
 
       const count = document.createElement('span')
       count.className = 'count'

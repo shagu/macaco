@@ -48,6 +48,12 @@ class Sets {
     this.refresh()
   }
 
+  // readable name of an edition, the code is the fallback
+  name (edition) {
+    const set = this.list.find((entry) => entry.edition === edition)
+    return set ? set.name : edition
+  }
+
   count (filter) {
     return this.cards.filter((card) => {
       if (filter === 'missing') return !card.owned

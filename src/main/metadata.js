@@ -110,13 +110,21 @@ class Metadata {
     await this.runner
   }
 
+  // edition code to human readable set name, bundled from mtgjson
+  setNames () {
+    this.names = this.names || require(path.join(__dirname, '..', '..', 'assets', 'sets.json'))
+    return this.names
+  }
+
   // all editions of the database with their card count
   async sets () {
     await this.initialized()
     if (!this.data) return []
 
+    const names = this.setNames()
+
     return Object.keys(this.data)
-      .map((edition) => ({ edition, count: Object.keys(this.data[edition]).length }))
+      .map((edition) => ({ edition, name: names[edition] || edition, count: Object.keys(this.data[edition]).length }))
       .sort((a, b) => a.edition.localeCompare(b.edition))
   }
 
