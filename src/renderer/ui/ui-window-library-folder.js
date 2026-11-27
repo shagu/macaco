@@ -49,6 +49,7 @@ export default class UIWindowLibraryFolder extends HTMLElement {
     #caption {
       grid-area: title;
       display: grid;
+      min-width: 0;
       grid-template-columns: auto 1fr;
       grid-template-areas: 'icon label count';
       justify-content: center;
@@ -84,6 +85,12 @@ export default class UIWindowLibraryFolder extends HTMLElement {
     #label {
       text-align: left;
       grid-area: label;
+
+      /* the list width bounds the text, long names are cut with an ellipsis */
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     #count {

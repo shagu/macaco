@@ -19,6 +19,11 @@ export default class UIWindowLibrary extends HTMLElement {
 
   static style = css`
     :host {
+      display: block;
+
+      /* one width for both lists, the scrollbar is part of it */
+      width: 280px;
+      box-sizing: border-box;
     }
 
     hr {
@@ -66,14 +71,22 @@ export default class UIWindowLibrary extends HTMLElement {
     }
 
     #setlist div {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 8px;
 
       margin: 1px;
       padding: 6px;
       border: 1px var(--window-light) solid;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* the list width bounds the text, long names are cut with an ellipsis */
+    #setlist .name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
