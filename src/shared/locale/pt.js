@@ -72,6 +72,8 @@ module.exports = {
   'common.unknownCard': 'Carta desconhecida',
   'sets.owned': 'na tua coleção',
   'draw.title': 'Comprar sete',
+  'sets.summary': '{0} de {1} na coleção, {2} mostradas',
+  'sets.results': '{0} resultados, {1} na coleção',
   'settings.title': 'Definições',
   'settings.general': 'Geral',
   'settings.library': 'Biblioteca',

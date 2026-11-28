@@ -5,11 +5,15 @@ export default class UIWindowContent extends HTMLElement {
 
   static template = html`
     <div id="sets-toolbar">
-      <m-button id="sets-all" class="checked">${macaco.t('content.all')}</m-button>
-      <m-button id="sets-missing">${macaco.t('content.missing')}</m-button>
-      <m-button id="sets-owned">${macaco.t('content.owned')}</m-button>
-      <m-button id="sets-download" disabled>${macaco.t('content.present')}</m-button>
+      <m-toggle id="sets-filter" value="all">
+        <button type="button" value="all">${macaco.t('content.all')}</button>
+        <button type="button" value="missing">${macaco.t('content.missing')}</button>
+        <button type="button" value="owned">${macaco.t('content.owned')}</button>
+      </m-toggle>
+
       <span id="sets-summary"></span>
+
+      <m-button id="sets-download" disabled>${macaco.icons.download}<span id="sets-download-label">${macaco.t('content.present')}</span></m-button>
     </div>
 
     <div id="cards">
@@ -36,25 +40,51 @@ export default class UIWindowContent extends HTMLElement {
     #sets-toolbar {
       display: none;
       align-items: center;
-      gap: 4px;
+      gap: 12px;
 
       position: sticky;
-      top: 0;
+      top: -5px;
       z-index: 5;
 
-      padding: 5px;
-      background: var(--window-dark);
-      border-bottom: 1px var(--border-normal) solid;
+      /* cancel the padding of the content box, so the bar reaches its edges */
+      margin: -5px -5px 0 -5px;
+      padding: 6px;
+
+      background: var(--window-normal);
+      border-bottom: 1px var(--border-dark) solid;
     }
 
     :host(.sets) #sets-toolbar {
       display: flex;
     }
 
+    #sets-filter {
+      height: 30px;
+    }
+
+    #sets-filter button {
+      padding: 0 10px;
+    }
+
     #sets-summary {
-      margin-left: 6px;
+      flex: 1;
+      text-align: center;
+
       color: var(--font-dark);
       white-space: nowrap;
+    }
+
+    #sets-download {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #sets-download svg {
+      height: 14px;
+      aspect-ratio: 1/1;
+      fill: currentColor;
+      pointer-events: none;
     }
 
     #select-rect {
@@ -405,52 +435,44 @@ export default class UIWindowContent extends HTMLElement {
     }
 
     /* set browser mode */
-    const setsButtons = {
-      all: this.dom['sets-all'],
-      missing: this.dom['sets-missing'],
-      owned: this.dom['sets-owned']
-    }
-
     const renderSetsToolbar = () => {
       const sets = macaco.sets
       const owned = sets.cards.filter((card) => card.owned).length
       const shown = sets.view().length
 
-      for (const [name, button] of Object.entries(setsButtons)) {
-        button.classList.toggle('checked', sets.filter === name)
-      }
+      this.dom['sets-filter'].value = sets.filter
 
       this.dom['sets-summary'].innerText = sets.query
-        ? `${shown} results, ${sets.cards.filter((card) => card.owned).length} owned`
-        : `${owned} of ${sets.cards.length} owned, ${shown} shown`
+        ? macaco.t('sets.results', shown, owned)
+        : macaco.t('sets.summary', owned, sets.cards.length, shown)
 
       const missing = sets.missing()
 
       this.dom['sets-download'].toggleAttribute('disabled', !missing)
       if (!this.downloading) {
-        this.dom['sets-download'].textContent = missing ? macaco.t('content.download', missing) : macaco.t('content.present')
+        this.dom['sets-download-label'].textContent = missing ? macaco.t('content.download', missing) : macaco.t('content.present')
       }
     }
 
-    for (const [name, button] of Object.entries(setsButtons)) {
-      button.onclick = (ev) => macaco.events.invoke('sets-filter', name)
-    }
+    this.dom['sets-filter'].addEventListener('change', (ev) => {
+      macaco.events.invoke('sets-filter', this.dom['sets-filter'].value)
+    })
 
     this.dom['sets-download'].onclick = (ev) => {
       this.downloading = true
       this.dom['sets-download'].toggleAttribute('disabled', true)
-      this.dom['sets-download'].textContent = macaco.t('content.downloading')
+      this.dom['sets-download-label'].textContent = macaco.t('content.downloading')
       macaco.sets.download()
     }
 
     macaco.ipc.register('browser-progress', (ev, info) => {
       if (info.done < info.total) {
-        this.dom['sets-download'].textContent = macaco.t('content.progress', info.done, info.total)
+        this.dom['sets-download-label'].textContent = macaco.t('content.progress', info.done, info.total)
         return
       }
 
       this.downloading = false
-      this.dom['sets-download'].textContent = info.total ? macaco.t('content.present') : macaco.t('content.nothing')
+      this.dom['sets-download-label'].textContent = info.total ? macaco.t('content.present') : macaco.t('content.nothing')
 
       // reload the set so the fetched images show up
       if (info.edition === macaco.sets.edition) macaco.sets.select(info.edition)

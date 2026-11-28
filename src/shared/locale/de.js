@@ -72,6 +72,8 @@ module.exports = {
   'common.unknownCard': 'Unbekannte Karte',
   'sets.owned': 'in deiner Sammlung',
   'draw.title': 'Sieben ziehen',
+  'sets.summary': '{0} von {1} vorhanden, {2} angezeigt',
+  'sets.results': '{0} Treffer, {1} vorhanden',
   'settings.title': 'Einstellungen',
   'settings.general': 'Allgemein',
   'settings.library': 'Bibliothek',
