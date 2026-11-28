@@ -57,6 +57,7 @@ module.exports = {
   'sidebar.foil': 'Foil :',
   'sidebar.add': 'Ajouter la carte',
   'sidebar.update': 'Mettre à jour la carte',
+  'sidebar.owned': 'Collection :',
   'sidebar.collectionCard': 'dans ta collection',
   'context.open': 'Ouvrir l\'image',
   'context.download': 'Télécharger l\'image',

@@ -1,10 +1,50 @@
 import { html, css } from '../widgets/m-template.js'
 
+// read only preview of a database printing, laid out like the collection sidebar
 export default class UIWindowSidebarSets extends HTMLElement {
   static shadow = null
 
   static template = html`
-    <div id="content"></div>
+    <m-grid vertical=1>
+      <div>
+        <img id="image" src="../../assets/cards/background.jpg" />
+      </div>
+
+      <m-grid horizontal=1 id="variants">
+        <div class="left" id="variant-label"></div>
+        <div class="right">
+          <m-button id="previous">‹</m-button>
+          <m-button id="next">›</m-button>
+        </div>
+      </m-grid>
+
+      <m-grid horizontal=1>
+        <div class="left" id="edition-label">${macaco.t('sidebar.edition')}</div>
+        <div class="right" id="edition-value"></div>
+      </m-grid>
+
+      <m-grid horizontal=1>
+        <div class="left" id="number-label">${macaco.t('sidebar.number')}</div>
+        <div class="right" id="number-value"></div>
+      </m-grid>
+
+      <m-grid horizontal=1>
+        <div class="left" id="owned-label">${macaco.t('sidebar.owned')}</div>
+        <div class="right" id="owned-value"></div>
+      </m-grid>
+
+      <m-grid horizontal=1>
+        <div class="left" id="price-cm-label">Card Market</div>
+        <div class="right" id="price-cm-value">${macaco.t('common.na')}</div>
+      </m-grid>
+
+      <m-grid horizontal=1>
+        <div class="left" id="price-ck-label">Card Kingdom</div>
+        <div class="right" id="price-ck-value">${macaco.t('common.na')}</div>
+      </m-grid>
+
+      <div id="metadata"></div>
+    </m-grid>
   `
 
   static style = css`
@@ -16,48 +56,82 @@ export default class UIWindowSidebarSets extends HTMLElement {
       display: block;
     }
 
-    #content {
-      margin: 8px;
-    }
-
-    #content img {
-      display: block;
+    #image {
       width: 100%;
       aspect-ratio: 2.5/3.5;
-      background: var(--widget-dark);
-    }
-
-    #content .title {
-      padding-top: 8px;
-      font-weight: bold;
-    }
-
-    #content .line {
-      padding-top: 4px;
-      color: var(--font-dark);
-    }
-
-    #content .line button {
-      padding: 0 8px;
-      margin-right: 4px;
-      font-size: 14px;
-      background: var(--widget-light);
-      color: inherit;
       border: 1px var(--border-normal) solid;
-      border-radius: 3px;
-      cursor: pointer;
+      box-sizing: border-box;
     }
 
-    #content .text {
-      padding-top: 8px;
-      line-height: 1.4;
-      white-space: pre-wrap;
+    #metadata {
+      overflow: auto;
+      border: 1px var(--border-normal) solid;
+      background: var(--window-dark);
+      padding: 4px;
+      line-height: 20px;
+      text-align: left;
+      margin: 4px 0px;
     }
 
-    #content .prices {
-      padding-top: 8px;
+    #metadata img {
+      height: 14px;
+      vertical-align: middle;
+      margin: 0px 1px;
+    }
+
+    #metadata small img {
+      height: 12px;
+      vertical-align: middle;
+      margin: 0px 1px;
+    }
+
+    #metadata #quote {
+      font-style: italic;
       color: var(--font-dark);
-      font-size: small;
+
+      border-top: 1px var(--border-normal) solid;
+      padding: 2px 0px;
+      margin: 4px 0px;
+    }
+
+    #metadata #type {
+      border-bottom: 1px var(--border-normal) solid;
+      padding: 2px 0px;
+      margin: 4px 0px;
+    }
+
+    #metadata div.vspacer {
+      height: 8px;
+    }
+
+    #metadata-mana {
+      float: right;
+    }
+
+    #metadata-mana img {
+      height: 16px;
+    }
+
+    m-grid[vertical] {
+      padding: 8px;
+    }
+
+    m-grid[horizontal] {
+      padding: 4px 0px;
+    }
+
+    #variants m-button {
+      padding: 0 8px;
+      margin-left: 4px;
+      font-size: 14px;
+    }
+
+    .left {
+      text-align: left;
+    }
+
+    .right {
+      text-align: right;
     }
   `
 
@@ -70,71 +144,55 @@ export default class UIWindowSidebarSets extends HTMLElement {
   }
 
   render () {
-    const content = this.dom.content
-    content.innerHTML = ''
-
     const card = this.card
+
+    this.dom.image.src = '../../assets/cards/background.jpg'
+    this.dom.metadata.innerHTML = ''
+    this.dom['variant-label'].innerText = ''
+    this.dom.variants.style.display = 'none'
+    this.dom['edition-value'].innerText = ''
+    this.dom['number-value'].innerText = ''
+    this.dom['owned-value'].innerText = ''
+
+    this.dom['price-cm-value'].innerHTML = macaco.t('common.na')
+    this.dom['price-cm-value'].style.color = 'var(--font-normal)'
+    this.dom['price-ck-value'].innerHTML = macaco.t('common.na')
+    this.dom['price-ck-value'].style.color = 'var(--font-normal)'
+
     if (!card) return
 
     macaco.sets.details(card).then((data) => {
       if (this.card !== card) return
-      this.fill(content, card, data || {})
+      this.fill(card, data || {})
     })
   }
 
-  fill (content, card, data) {
+  fill (card, data) {
+    // a printing can have several files, for example a scan next to the official image
     const variants = data.variants && data.variants.length ? data.variants : []
     const images = variants.length ? variants : [{ path: data.image }]
     let index = 0
 
-    const image = document.createElement('img')
-    content.appendChild(image)
-
-    const caption = document.createElement('div')
-    caption.className = 'line'
-    content.appendChild(caption)
-
     const show = () => {
       const current = images[index]
 
-      if (current.path) {
-        image.src = current.path
-      } else {
-        image.src = '../../assets/cards/background.jpg'
-      }
-
-      if (images.length < 2) {
-        caption.textContent = ''
-        return
-      }
+      this.dom.image.src = current.path || '../../assets/cards/background.jpg'
+      this.dom.variants.style.display = images.length > 1 ? 'grid' : 'none'
 
       const parts = [`${index + 1} / ${images.length}`]
       if (current.language) parts.push(current.language)
       if (current.foil) parts.push('foil')
-      caption.textContent = parts.join(' · ')
+      this.dom['variant-label'].innerText = parts.join(' · ')
     }
 
-    if (images.length > 1) {
-      const controls = document.createElement('div')
-      controls.className = 'line'
+    this.dom.previous.onclick = (ev) => {
+      index = (index + images.length - 1) % images.length
+      show()
+    }
 
-      const previous = document.createElement('button')
-      previous.textContent = '‹'
-      previous.onclick = () => {
-        index = (index + images.length - 1) % images.length
-        show()
-      }
-
-      const next = document.createElement('button')
-      next.textContent = '›'
-      next.onclick = () => {
-        index = (index + 1) % images.length
-        show()
-      }
-
-      controls.appendChild(previous)
-      controls.appendChild(next)
-      content.appendChild(controls)
+    this.dom.next.onclick = (ev) => {
+      index = (index + 1) % images.length
+      show()
     }
 
     // printings without an image get one fetched once
@@ -149,50 +207,36 @@ export default class UIWindowSidebarSets extends HTMLElement {
 
     show()
 
-    const title = document.createElement('div')
-    title.className = 'title'
-    title.textContent = data.name || `${card.edition} ${card.number}`
-    content.appendChild(title)
+    const name = data.name || macaco.t('common.unknownCard')
+    const type = data.type || ''
+    const flavor = data.flavor || false
+    const text = macaco.getTextHtml(data.text)
+    const mana = macaco.getTextHtml(data.mana)
 
-    const meta = document.createElement('div')
-    meta.className = 'line'
-    meta.textContent = [macaco.sets.name(card.edition), card.number, data.rarity].filter(Boolean).join(' · ')
-    content.appendChild(meta)
-
-    if (data.owned) {
-      const owned = document.createElement('div')
-      owned.className = 'line'
-      owned.textContent = macaco.t('sets.owned')
-      content.appendChild(owned)
-    }
-
-    if (data.type) {
-      const type = document.createElement('div')
-      type.className = 'line'
-      type.textContent = data.type
-      content.appendChild(type)
-    }
-
-    if (data.text) {
-      const text = document.createElement('div')
-      text.className = 'text'
-      text.textContent = data.text
-      content.appendChild(text)
-    }
+    this.dom.metadata.innerHTML = `
+      <span id="metadata-mana">
+        ${mana}
+      </span>
+      <b>${name}</b><br/>
+      <div id=type>${type}</div>
+      ${text}
+      ${flavor && flavor != null ? `<div id=quote>${flavor}</div>` : ''}
+    `
 
     if (data.prices && data.prices.length) {
-      const prices = document.createElement('div')
-      prices.className = 'prices'
-      prices.textContent = `Cardmarket ${(data.prices[2] || 0).toFixed(2)} € · CardKingdom ${(data.prices[0] || 0).toFixed(2)} $`
-      content.appendChild(prices)
+      const cm = macaco.cards.cardmarket(data.prices, false)
+      const ck = macaco.cards.cardkingdom(data.prices, false)
+
+      this.dom['price-cm-value'].innerHTML = `${cm.toFixed(2)} €`
+      this.dom['price-cm-value'].style.color = macaco.cards.priceColor(cm) || 'var(--font-normal)'
+
+      this.dom['price-ck-value'].innerHTML = `${ck.toFixed(2)} $`
+      this.dom['price-ck-value'].style.color = macaco.cards.priceColor(ck) || 'var(--font-normal)'
     }
 
-    if (data.flavor) {
-      const flavor = document.createElement('div')
-      flavor.className = 'prices'
-      flavor.textContent = data.flavor
-      content.appendChild(flavor)
-    }
+    this.dom['edition-value'].innerText = macaco.sets.name(card.edition)
+    this.dom['number-value'].innerText = card.number
+    this.dom['owned-value'].innerText = data.owned ? macaco.t('common.yes') : macaco.t('common.no')
   }
 
   constructor () {

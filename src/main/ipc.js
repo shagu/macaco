@@ -178,6 +178,7 @@ class Ipc {
       text: locale.text || data.text || '',
       flavor: locale.flavor || data.flavor || '',
       rarity: data.rarity || '',
+      mana: data.mana || '',
       prices: data.prices || [],
       owned: !!match,
       image: match ? match.fsurl : null,
