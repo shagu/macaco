@@ -207,10 +207,17 @@ class Metadata {
     const index = await this.indexAll()
     if (!index) return []
 
+    // a set name matches all of its printings
+    const editions = new Set()
+
+    for (const [edition, name] of Object.entries(this.setNames())) {
+      if (name.toLowerCase().includes(needle)) editions.add(edition)
+    }
+
     const results = []
 
     for (const item of index) {
-      if (!item.haystack.includes(needle)) continue
+      if (!editions.has(item.edition) && !item.haystack.includes(needle)) continue
 
       results.push({ edition: item.edition, number: item.number, name: item.name, rarity: item.rarity, cmc: item.cmc, color: item.color, types: item.types, prices: item.prices })
       if (results.length >= limit) break
