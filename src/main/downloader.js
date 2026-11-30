@@ -152,8 +152,9 @@ class Downloader {
 
         await this.attempt(current)
       } catch (err) {
-        // a single failure must not stop the queue or leave process.promise rejected
-        process.failed += 1
+        // a single failure must not stop the queue or leave process.promise rejected.
+        // a missing translation is expected and handled by the english fallback
+        if (err.status !== 404) process.failed += 1
         console.log(`Download of ${current.url} failed: ${err.message}`)
       } finally {
         process.running.delete(key)
