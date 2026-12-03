@@ -79,8 +79,9 @@ class Collection {
     return counts
   }
 
-  // fetch the missing preview images of a set into the cache, five at a time
-  // and with progress sent to the asking window
+  // fetch the missing images of a set into the cache, five at a time and with
+  // progress sent to the asking window. the full variant is fetched so the
+  // cards are ready to look at without a second download
   async downloadSet (sender, edition) {
     const cards = await metadata.cards(edition)
     const language = settings.read().language
@@ -93,7 +94,8 @@ class Collection {
 
       // cache keys are lowercase, the database uses uppercase editions
       const query = { edition: edition.toLowerCase(), number: String(card.number).toLowerCase(), language, foil: false }
-      if (filesystem.cachedImage(query)) continue
+      const [full] = filesystem.cachePaths(query)
+      if (fs.existsSync(full)) continue
 
       missing.push(query)
     }
@@ -120,7 +122,7 @@ class Collection {
 
       await Promise.all(chunk.map(async (query) => {
         query.metadata = await metadata.query(query)
-        await filesystem.image(query, true).catch(() => null)
+        await filesystem.image(query, false).catch(() => null)
       }))
 
       done += chunk.length
