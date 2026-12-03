@@ -89,7 +89,8 @@ class Sets {
   }
 
   async image (card) {
-    const path = await macaco.ipc.invoke('metadata-image', card.edition, card.number)
+    // the preview panel shows the artwork large, so it needs the full image
+    const path = await macaco.ipc.invoke('metadata-image', card.edition, card.number, true)
     if (!path) return path
 
     card.image = path

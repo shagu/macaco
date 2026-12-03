@@ -168,9 +168,10 @@ export default class UIWindowSidebarSets extends HTMLElement {
   }
 
   fill (card, data) {
-    // a printing can have several files, for example a scan next to the official image
+    // a printing can have several files, for example a scan next to the official image.
+    // the cached thumbnail shows right away, the full image replaces it once fetched
     const variants = data.variants && data.variants.length ? data.variants : []
-    const images = variants.length ? variants : [{ path: data.image }]
+    const images = variants.length ? variants : [{ path: data.image || card.image }]
     let index = 0
 
     const show = () => {

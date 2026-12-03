@@ -192,11 +192,13 @@ class Ipc {
     return true
   }
 
-  async metadataImage (event, edition, number, ...args) {
+  // fetch the image of a card into the cache, the grid uses the small
+  // variant while the preview panel asks for the full size one
+  async metadataImage (event, edition, number, full, ...args) {
     const card = { edition, number, language: settings.read().language, foil: false }
     card.metadata = await metadata.query(card)
 
-    return filesystem.image(card, true)
+    return filesystem.image(card, !full)
   }
 
   async metadataSetCards (event, edition, ...args) {
