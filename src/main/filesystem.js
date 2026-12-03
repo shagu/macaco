@@ -170,6 +170,8 @@ class Filesystem {
   }
 
   notifier (info, card, preview) {
+    if (preview) return
+
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
     const identifier = this.identifier(card)
     const remaining = info.queue.tasks.length

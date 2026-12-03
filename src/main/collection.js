@@ -101,7 +101,14 @@ class Collection {
     const total = missing.length
     let done = 0
 
+    const label = `${edition}: ${metadata.setNames()[edition] || edition}`
+
     const report = () => {
+      const percent = total ? (100.0 * done / total).toFixed() : 0
+
+      // one bar for the whole set instead of one flickering bar per file
+      shared.popup(i18n.t('popup.downloading'), label, i18n.t('popup.images', done, total), percent)
+
       if (sender.isDestroyed()) return
       sender.send('browser-progress', { edition, done, total })
     }

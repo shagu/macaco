@@ -126,6 +126,7 @@ module.exports = {
   'dialog.textFile': 'Fichier texte',
   'dialog.plainText': 'Fichier texte brut',
   'popup.loading': 'Chargement des métadonnées',
+  'popup.images': '{0} sur {1} images',
   'popup.delver': 'Import DelverLens',
   'popup.reading': 'Lecture de la sauvegarde',
   'popup.entries': '{0} sur {1} entrées',
