@@ -15,13 +15,16 @@ const decorate = (cards) => {
 
   return cards.map((card) => {
     const match = owned.get(`${card.edition.toLowerCase()}.${String(card.number).toLowerCase()}`)
-    const cached = match ? null : filesystem.cachedImage({ edition: card.edition.toLowerCase(), number: String(card.number).toLowerCase(), language, foil: false })
+    const query = { edition: card.edition.toLowerCase(), number: String(card.number).toLowerCase(), language, foil: false }
+    const full = match ? null : filesystem.cachedImage(query, false)
+    const preview = match ? null : filesystem.cachedImage(query, true)
 
     return {
       ...card,
       owned: !!match,
-      image: match ? match.fsurl : cached,
-      cached: !!cached,
+      // the thumbnail keeps the small variant, present means the full one exists
+      image: match ? match.fsurl : full || preview,
+      cached: !!full,
       metadata: {
         name: card.name,
         cmc: card.cmc,

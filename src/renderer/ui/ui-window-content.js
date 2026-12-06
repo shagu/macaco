@@ -504,6 +504,9 @@ export default class UIWindowContent extends HTMLElement {
     macaco.events.register('update-sets-image', (ev, card, path) => {
       const element = this.cards.find((entry) => entry.cards[0] === card)
       if (element) element.artwork(path)
+
+      // the card is no longer missing, so the download label counts one less
+      if (this.classList.contains('sets')) renderSetsToolbar()
     })
 
     macaco.events.register('update-mode', (ev, mode) => {

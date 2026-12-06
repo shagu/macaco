@@ -52,9 +52,17 @@ class Filesystem {
     ]
   }
 
-  // existing cache file of a card, null when nothing is cached yet
-  cachedImage (card) {
-    for (const file of this.cachePaths(card)) {
+  // existing cache file of a card, null when nothing is cached yet.
+  // preview limits the lookup to one of the two variants
+  cachedImage (card, preview) {
+    const files = this.cachePaths(card)
+
+    if (preview !== undefined) {
+      const file = files[preview ? 1 : 0]
+      return fs.existsSync(file) ? file : null
+    }
+
+    for (const file of files) {
       if (fs.existsSync(file)) return file
     }
 
