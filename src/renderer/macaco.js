@@ -283,6 +283,7 @@ macaco.events.bind('update-combine', 'set-collection-view')
 
 /* bind events to setters: statistic updates */
 macaco.events.bind('update-filter', 'set-statistics-folder')
+macaco.events.bind('update-collection-contents', 'set-statistics-folder')
 macaco.events.bind('update-collection-contents', 'set-statistics-contents')
 macaco.events.bind('update-collection-view', 'set-statistics-view')
 macaco.events.bind('update-collection-selection', 'set-statistics-selection')
