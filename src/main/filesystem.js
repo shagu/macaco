@@ -127,11 +127,23 @@ class Filesystem {
 
     const file = path.join(shared.userdir, 'images', `${preview ? 'preview' : 'full'}_[${this.identifier(card)}].jpg`)
 
-    // force skips the cache, so a fresh copy is downloaded even when one exists
+    // force skips the cache, so a fresh copy is downloaded even when one exists.
+    // a truncated file is ignored, it would end up in the collection as well
     if (!force) {
       const fileHQ = path.join(shared.userdir, 'images', `full_[${this.identifier(card)}].jpg`)
-      if (fs.existsSync(fileHQ)) return fileHQ
-      if (fs.existsSync(file)) return file
+      if (fs.existsSync(fileHQ) && this.isImage(fileHQ)) return fileHQ
+      if (fs.existsSync(file) && this.isImage(file)) return file
+
+      // a foil is the plain artwork with the overlay, so the cached plain
+      // image is enough and nothing has to be downloaded again
+      if (card.foil) {
+        const plain = path.join(shared.userdir, 'images', `${preview ? 'preview' : 'full'}_[${card.edition}.${card.number}.${card.language}].jpg`)
+        if (fs.existsSync(plain) && this.isImage(plain)) {
+          fs.mkdirSync(path.dirname(file), { recursive: true })
+          fs.writeFileSync(file, this.foil(plain))
+          return file
+        }
+      }
     }
 
     const [artwork] = await this.artwork(card, preview, false, force)
@@ -143,6 +155,12 @@ class Filesystem {
       fs.writeFileSync(file, this.foil(artwork))
     } else if (artwork !== file) {
       fs.copyFileSync(artwork, file)
+    }
+
+    // never hand out an empty or foreign file, the caller copies it into the collection
+    if (!this.isImage(file)) {
+      try { fs.rmSync(file) } catch (err) {}
+      throw new Error(`Invalid image for ${this.identifier(card)}`)
     }
 
     return file
@@ -196,8 +214,8 @@ class Filesystem {
 
     if (!force) {
       const fileHQ = path.join(shared.userdir, 'images', `full_[${card.edition}.${card.number}.${card.language}].jpg`)
-      if (fs.existsSync(fileHQ)) return [fileHQ, fallback]
-      if (fs.existsSync(file)) return [file, fallback]
+      if (fs.existsSync(fileHQ) && this.isImage(fileHQ)) return [fileHQ, fallback]
+      if (fs.existsSync(file) && this.isImage(file)) return [file, fallback]
     }
 
     let language = fallback ? 'en' : card.language
@@ -216,7 +234,7 @@ class Filesystem {
       url, file, (info) => { this.notifier(info, card, preview) }, force, preview ? 'scryfall_preview' : 'scryfall_image'
     )
 
-    if (fs.existsSync(file)) { return [file, fallback] }
+    if (fs.existsSync(file) && this.isImage(file)) { return [file, fallback] }
 
     if (!fallback) {
       const [fallbackFile, fallbackState] = await this.artwork(card, preview, true, force)
