@@ -25,9 +25,10 @@ class Metadata {
   indexing = false
 
   notifier (info, mod) {
-    const text = i18n.t(mod === 'metadata' ? 'popup.cardDatabase' : 'popup.localeDatabase')
+    // both databases download in parallel, one popup each or they overwrite each other
+    const title = i18n.t(mod === 'metadata' ? 'popup.cardDatabase' : 'popup.localeDatabase')
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
-    shared.popup(i18n.t('popup.database'), text, small, info.percent)
+    shared.popup(title, i18n.t('popup.database'), small, info.percent)
   }
 
   // an empty database breaks every card, so say it out loud instead of only logging it
