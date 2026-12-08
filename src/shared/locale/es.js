@@ -51,6 +51,7 @@ module.exports = {
   'stats.mana': 'Maná',
   'stats.averageMana': 'Maná medio',
   'footer.summary': 'Colección con <b>{0}</b> cartas en <b>{1}</b> carpetas por valor de <b>{2}</b>.',
+  'footer.set': '<b>{0}</b> con <b>{1}</b> de <b>{2}</b> cartas poseídas.',
   'sidebar.edition': 'Edición:',
   'sidebar.number': 'Número:',
   'sidebar.language': 'Idioma:',

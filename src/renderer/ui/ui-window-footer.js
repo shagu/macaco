@@ -15,6 +15,27 @@ export default class UIWindowFooter extends HTMLElement {
   `
 
   dom = {}
+  tagline = ''
+  statistics = false
+
+  // the set browser reports the selected set, the collection reports its contents
+  render () {
+    // the list survives filters and searches, the loaded cards do not
+    const set = macaco.mode === 'sets' && macaco.sets.list.find((entry) => entry.edition === macaco.sets.edition)
+
+    if (set) {
+      this.shadow.innerHTML = macaco.t('footer.set', set.name, set.owned, set.count)
+      return
+    }
+
+    if (this.statistics) {
+      const value = `${this.statistics.price.sum.toFixed(2)}${macaco.cards.symbol(macaco.settings.currency)}`
+      this.shadow.innerHTML = macaco.t('footer.summary', this.statistics.cards, this.statistics.folders, value)
+      return
+    }
+
+    this.shadow.innerHTML = this.tagline
+  }
 
   constructor () {
     super()
@@ -27,13 +48,14 @@ export default class UIWindowFooter extends HTMLElement {
       if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
     }
 
-    macaco.events.register('update-mode', (ev, mode) => {
-      this.style.display = mode === 'sets' ? 'none' : 'block'
-    })
+    this.tagline = this.shadow.innerHTML
+
+    macaco.events.register('update-mode', () => this.render())
+    macaco.events.register('update-sets-list', () => this.render())
 
     macaco.events.register('update-statistics-contents', (ev, statistics) => {
-      const string = macaco.t('footer.summary', statistics.cards, statistics.folders, `${statistics.price.sum.toFixed(2)}${macaco.cards.symbol(macaco.settings.currency)}`)
-      this.shadow.innerHTML = string
+      this.statistics = statistics
+      this.render()
     })
   }
 }
