@@ -2,7 +2,8 @@ name: release
 on:
   push:
     tags:
-      - '*'
+      # the nightly data release uses a tag too, it must not build the app
+      - 'v*'
 
 jobs:
   linux_build:

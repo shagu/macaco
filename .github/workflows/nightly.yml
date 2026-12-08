@@ -1,0 +1,86 @@
+name: nightly
+on:
+  schedule:
+    - cron: '0 0 * * *' # “At 00:00.”
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # gh reads its credentials from the environment, actions never export them
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # one release for every run, so watchers are notified once and not nightly
+  RELEASE: nightly
+
+jobs:
+  prepare:
+    name: prepare release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    # a prerelease never gets the "latest" label, the app releases stay intact
+    - name: create
+      run: |
+        gh release view "$RELEASE" >/dev/null 2>&1 || gh release create "$RELEASE" --prerelease --target master --title Nightly --notes "Nightly build of macaco and its card data"
+
+  data:
+    name: card data
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: download
+      run: |
+        wget -q https://mtgjson.com/api/v5/AllPrintings.json.gz
+        wget -q https://mtgjson.com/api/v5/AllPrices.json.gz
+
+    - name: uncompress
+      run: |
+        gunzip AllPrintings.json.gz
+        gunzip AllPrices.json.gz
+
+    - name: build
+      run: |
+        python tools/data/build-data.py
+        gzip macaco-data.json
+        gzip macaco-locales.json
+
+    - name: upload
+      run: gh release upload "$RELEASE" --clobber macaco-data.json.gz macaco-locales.json.gz
+
+  app:
+    name: app ${{ matrix.runner }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            asset: macaco-nightly-linux.AppImage
+          - runner: macos-latest
+            asset: macaco-nightly-mac.dmg
+          - runner: windows-latest
+            asset: macaco-nightly-win.exe
+    runs-on: ${{ matrix.runner }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+
+    # a fixed name lets every night replace the same file
+    - name: build
+      run: |
+        npm install
+        npx electron-builder --publish never --config.artifactName='macaco-nightly-${os}.${ext}'
+
+    - name: upload
+      run: gh release upload "$RELEASE" --clobber "dist/${{ matrix.asset }}"
