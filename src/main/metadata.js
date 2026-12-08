@@ -16,6 +16,8 @@ const languages = require('../shared/languages.js').reduce((map, entry) => {
 
 const MAX_RETRIES = 3
 
+const DATA_URL = 'https://github.com/shagu/macaco/releases/download/nightly/'
+
 class Metadata {
   runner = false
   failed = false
@@ -58,13 +60,13 @@ class Metadata {
     // fetch metadata if not existing
     if (force || !fs.existsSync(data) || !fs.existsSync(locales)) {
       const dataQueue = downloader.queue(
-        'https://github.com/shagu/macaco-data/releases/latest/download/macaco-data.json.gz',
+        DATA_URL + 'macaco-data.json.gz',
         path.join(shared.userdir, 'db', 'macaco-data.json.gz'),
         (state) => { this.notifier(state, 'metadata') }, true, 'metadata'
       )
 
       const localesQueue = downloader.queue(
-        'https://github.com/shagu/macaco-data/releases/latest/download/macaco-locales.json.gz',
+        DATA_URL + 'macaco-locales.json.gz',
         path.join(shared.userdir, 'db', 'macaco-locales.json.gz'),
         (state) => { this.notifier(state, 'locale') }, true, 'metadata'
       )
