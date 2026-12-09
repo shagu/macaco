@@ -38,6 +38,12 @@
     "appId": "shagu.macaco",
     "productName": "Macaco",
     "artifactName": "${name}-${version}-${os}.${ext}",
+    "files": [
+      "!preview-*.png",
+      "!TODO.md",
+      "!README.md",
+      "!tools/**"
+    ],
     "dmg": {
       "writeUpdateInfo": false
     },
