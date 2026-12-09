@@ -6,9 +6,11 @@
   "scripts": {
     "postinstall": "install-app-deps",
     "start": "electron .",
+    "dev": "DEV=1 npm start",
+    "lint": "standard",
+    "test": "npm run lint",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder --publish always",
-    "test": "standard; DEV=1 npm start"
+    "dist": "electron-builder --publish always"
   },
   "author": "Eric Mauser",
   "license": "MIT",
