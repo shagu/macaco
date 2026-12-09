@@ -22,7 +22,6 @@
   "devDependencies": {
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
-    "electron-rebuild": "^3.2.9",
     "standard": "^17.1.2"
   },
   "standard": {
