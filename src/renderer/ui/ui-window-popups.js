@@ -8,77 +8,106 @@ export default class UIWindowPopups extends HTMLElement {
 
   static style = css`
     :host {
-      position: fixed;
-      bottom: 24px;
-
-      left: 50%;
-      transform: translate(-50%, 0);
-      width: 250px;
-
-      pointer-events: none;
-      z-index: 128;
+      overflow: hidden;
     }
 
-    #popup {
-      display: grid;
-      grid-auto-flow: row;
-      justify-content: stretch;
-      align-items: center;
-      text-align: left;
+    /* a transform would slide the bar over the status bar, the height moves the flow instead */
+    @keyframes popup-open {
+      from { height: 0px; }
+    }
 
+    .popup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      /* auto has no start value, so the bar needs a fixed height to unfold from */
       width: 100%;
+      height: 30px;
       overflow: hidden;
 
-      gap: 2px;
-      margin: 8px;
-      padding: 8px;
-
+      padding: 0px 12px;
       box-sizing: border-box;
-      border: 1px rgba(0,0,0,.95);
-      border-radius: 8px;
-      box-shadow: 0px 0px 8px #000;
 
-      color: rgba(255,255,255,1);
-      background: rgba(0,0,0,.85);
+      border-top: 1px var(--border-dark) solid;
+      background: var(--window-normal);
 
-      transition: opacity 1s linear;
+      animation: popup-open 0.25s ease-out;
+      transition: height 0.25s ease-in, border-top-width 0.25s ease-in, opacity 0.25s ease-in;
     }
 
-    #title {
+    .popup.closing {
+      height: 0px;
+      border-top-width: 0px;
+      opacity: 0;
+    }
+
+    .title {
       font-weight: bold;
+      white-space: nowrap;
     }
 
-    #text {
+    .text {
+      flex: 1;
+
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    #small {
+    .small {
       font-size: small;
+      color: var(--font-dark);
+      white-space: nowrap;
     }
 
-    #progress {
-      width: 100%;
-      accent-color: var(--color-accent);
+    /* a plain div instead of <progress>, the native bar keeps its own colours and radius */
+    .progress {
+      flex: none;
+      width: 200px;
+      height: 8px;
+
+      /* stays flush right even without a description */
+      margin-left: auto;
+
+      background: var(--window-dark);
+    }
+
+    .fill {
+      height: 100%;
+
+      background: var(--color-notify);
     }
   `
 
-  dom = {}
   popups = []
 
   popup (title, text, small, progress) {
-    // try to reuse existing popup
+    // the title is the key of a popup, two concurrent tasks need their own or they share one bar
     let popup = this.popups.find((obj) => obj.title === title)
 
     // create a new object if nothing is found, its nodes are built once and updated in place
     if (!popup) {
       popup = { title, dom: document.createElement('div'), nodes: {} }
-      popup.dom.setAttribute('id', 'popup')
+      popup.dom.setAttribute('class', 'popup')
 
-      for (const name of ['title', 'text', 'small', 'progress']) {
-        const node = document.createElement(name === 'progress' ? 'progress' : 'div')
-        node.setAttribute('id', name)
+      for (const name of ['title', 'text', 'small']) {
+        const node = document.createElement('div')
+        node.setAttribute('class', name)
         popup.nodes[name] = node
         popup.dom.appendChild(node)
       }
+
+      const track = document.createElement('div')
+      track.setAttribute('class', 'progress')
+
+      const fill = document.createElement('div')
+      fill.setAttribute('class', 'fill')
+      track.appendChild(fill)
+
+      popup.nodes.progress = track
+      popup.nodes.fill = fill
+      popup.dom.appendChild(track)
 
       this.popups.push(popup)
       this.shadow.appendChild(popup.dom)
@@ -89,16 +118,20 @@ export default class UIWindowPopups extends HTMLElement {
     this.update(popup, 'small', small)
     this.update(popup, 'progress', progress)
 
-    // restart the fade timeline, a popup only expires once it stops reporting
-    popup.dom.style.opacity = '1'
-    clearTimeout(popup.fade)
-    clearTimeout(popup.expire)
+    // restart the timeline, a popup only leaves once it stops reporting
+    popup.dom.classList.remove('closing')
+    clearTimeout(popup.close)
+    clearTimeout(popup.remove)
 
-    popup.fade = setTimeout(() => { popup.dom.style.opacity = '0' }, 3000)
-    popup.expire = setTimeout(() => {
-      popup.dom.remove()
-      this.popups.splice(this.popups.indexOf(popup), 1)
-    }, 4000)
+    popup.close = setTimeout(() => {
+      popup.dom.classList.add('closing')
+
+      // must match the css transition, the bar is cut otherwise
+      popup.remove = setTimeout(() => {
+        popup.dom.remove()
+        this.popups.splice(this.popups.indexOf(popup), 1)
+      }, 250)
+    }, 3000)
   }
 
   update (popup, name, value) {
@@ -112,7 +145,7 @@ export default class UIWindowPopups extends HTMLElement {
     node.style.display = ''
 
     if (name === 'progress') {
-      node.value = value / 100
+      popup.nodes.fill.style.width = `${value}%`
     } else if (node.innerHTML !== value) {
       node.innerHTML = value
     }
@@ -124,10 +157,6 @@ export default class UIWindowPopups extends HTMLElement {
     this.shadow = this.attachShadow({ mode: 'open' })
     this.shadow.adoptedStyleSheets = [this.constructor.style]
     this.shadow.append(document.importNode(this.constructor.template, true))
-
-    for (const e of this.shadow.querySelectorAll('*')) {
-      if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
-    }
 
     // register for backend popups
     macaco.ipc.register('set-popup', (ev, title, text, small, progress) => {

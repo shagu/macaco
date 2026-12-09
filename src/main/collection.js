@@ -27,7 +27,7 @@ class Collection {
     const folderMatch = folder.match(/([^/]*)\/*$/)
     const foldername = folderMatch ? folderMatch[1] : folder
 
-    shared.popup(i18n.t('popup.openCollection'), i18n.t('popup.folder', foldername), i18n.t('popup.scanning'))
+    shared.popup(i18n.t('popup.scanning'), i18n.t('popup.folder', foldername), false, false)
 
     // load collection of file and folder names
     const files = await filesystem.find(folder)
@@ -46,7 +46,7 @@ class Collection {
         count += 1
         percent = (100.0 * count / sum).toFixed()
         const small = i18n.t('popup.cards', count, sum)
-        shared.popup(i18n.t('popup.openCollection'), i18n.t('popup.folder', foldername), small, percent)
+        shared.popup(i18n.t('popup.scanning'), i18n.t('popup.folder', foldername), small, percent)
 
         card.metadata = await metadata.query(card)
       }

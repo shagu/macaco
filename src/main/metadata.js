@@ -25,10 +25,10 @@ class Metadata {
   indexing = false
 
   notifier (info, mod) {
-    // both databases download in parallel, one popup each or they overwrite each other
-    const title = i18n.t(mod === 'metadata' ? 'popup.cardDatabase' : 'popup.localeDatabase')
+    // both databases download in parallel, each needs its own popup or they overwrite each other
+    const title = i18n.t(mod === 'metadata' ? 'popup.downloadingCard' : 'popup.downloadingLocale')
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
-    shared.popup(title, i18n.t('popup.database'), small, info.percent)
+    shared.popup(title, path.basename(info.file), small, info.percent)
   }
 
   // an empty database breaks every card, so say it out loud instead of only logging it
@@ -82,15 +82,15 @@ class Metadata {
     }
 
     try {
-      shared.popup(i18n.t('popup.database'), i18n.t('popup.loading'), false, 0)
+      shared.popup(i18n.t('popup.loading'), false, false, 0)
 
       this.data = this.read(data)
 
-      shared.popup(i18n.t('popup.database'), i18n.t('popup.loading'), false, 50)
+      shared.popup(i18n.t('popup.loading'), false, false, 50)
 
       this.locales = this.read(locales)
 
-      shared.popup(i18n.t('popup.database'), i18n.t('popup.loading'), false, 100)
+      shared.popup(i18n.t('popup.loading'), false, false, 100)
       this.failed = false
     } catch (err) {
       if (retries < MAX_RETRIES) {

@@ -19,6 +19,7 @@ class Shared {
     }
   }
 
+  // the title identifies a popup in the renderer, concurrent tasks need their own
   static popup (title, text, small, progress) {
     const state = Shared.popups[title] || (Shared.popups[title] = { time: 0, timer: 0 })
 

@@ -9,13 +9,13 @@ export default class UIWindow extends HTMLElement {
     <ui-window-library id="library"></ui-window-library>
     <ui-window-content id="content"></ui-window-content>
     <ui-window-sidebar id="sidebar"></ui-window-sidebar>
+    <ui-window-popups id="popups"></ui-window-popups>
     <ui-window-footer id="footer"></ui-window-footer>
 
     <!-- Overlays -->
     <ui-window-menu></ui-window-menu>
     <ui-window-context></ui-window-context>
     <ui-window-overlay></ui-window-overlay>
-    <ui-window-popups></ui-window-popups>
   `
 
   static style = css`
@@ -27,12 +27,13 @@ export default class UIWindow extends HTMLElement {
       grid-template-areas:
         'header   header  header'
         'library  content sidebar'
+        'library  popups  sidebar'
         'library  footer  sidebar'
       ;
 
       gap: 0px;
       grid-template-columns: auto 1fr auto;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto 1fr auto auto;
 
       border: 1px var(--border-dark) solid;
       background: var(--window-light);
@@ -69,6 +70,11 @@ export default class UIWindow extends HTMLElement {
       overflow-x: hidden;
 
       min-width: 8px;
+    }
+
+    /* the popups are a row of their own, so they never cut the scrollbar of the content */
+    #popups {
+      grid-area: popups;
     }
 
     #footer {

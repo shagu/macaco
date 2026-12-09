@@ -20,7 +20,7 @@ class Downloader {
 
   notifier (info) {
     const small = info.downloaded > 0 && `${shared.unit(info.downloaded)} of ${shared.unit(info.size)}`
-    shared.popup(i18n.t('popup.downloading'), info.url, small, info.percent)
+    shared.popup(i18n.t('popup.downloading'), path.basename(info.file), small, info.percent)
   }
 
   fetch (url, file, notify = this.notifier, force, queue, originalUrl) {
