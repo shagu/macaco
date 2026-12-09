@@ -1,0 +1,22 @@
+name: release
+
+on:
+  push:
+    tags:
+      # the nightly data release uses a tag too, it must not build the app
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    uses: ./.github/workflows/prepare.yml
+    with:
+      release: ${{ github.ref_name }}
+
+  build:
+    needs: prepare
+    uses: ./.github/workflows/build.yml
+    with:
+      release: ${{ github.ref_name }}

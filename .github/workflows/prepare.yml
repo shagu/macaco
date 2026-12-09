@@ -1,0 +1,45 @@
+name: prepare
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: tag of the release to publish to
+        required: true
+        type: string
+      title:
+        description: title used when the release has to be created
+        type: string
+        default: ''
+      prerelease:
+        description: mark a release that has to be created as prerelease
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+  # gh needs a repo to work on and this job never checks one out
+  GH_REPO: ${{ github.repository }}
+  RELEASE: ${{ inputs.release }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      # keep a release that was written by hand, only create one for a bare tag
+      - name: create
+        env:
+          TITLE: ${{ inputs.title }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          if gh release view "$RELEASE" >/dev/null 2>&1; then
+            exit 0
+          fi
+          args=(--title "${TITLE:-$RELEASE}" --generate-notes)
+          if [ "$PRERELEASE" = true ]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$RELEASE" "${args[@]}"

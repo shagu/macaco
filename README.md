@@ -5,7 +5,7 @@
 ![date](https://img.shields.io/github/release-date/shagu/macaco)
 ![version](https://img.shields.io/github/v/release/shagu/macaco?label=version)
 ![downloads](https://img.shields.io/github/downloads/shagu/macaco/total)
-![build](https://img.shields.io/github/actions/workflow/status/shagu/macaco/ontag.yml)
+![build](https://img.shields.io/github/actions/workflow/status/shagu/macaco/release.yml)
 ![language](https://img.shields.io/github/languages/top/shagu/macaco)
 ![funding](https://img.shields.io/github/sponsors/shagu)
 

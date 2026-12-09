@@ -1,0 +1,60 @@
+name: build
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: tag of the release to publish to
+        required: true
+        type: string
+      artifact-name:
+        description: electron-builder artifactName, empty keeps the versioned default
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+  RELEASE: ${{ inputs.release }}
+  ARTIFACT_NAME: ${{ inputs.artifact-name }}
+
+# windows uses powershell by default, where "$RELEASE" stays empty
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux
+          - os: macos-latest
+            target: mac
+          - os: windows-latest
+            target: win
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # a fixed name lets every night replace the same file, releases keep the versioned one
+      - name: build
+        run: |
+          npm install
+          npx electron-builder --publish never ${ARTIFACT_NAME:+--config.artifactName="$ARTIFACT_NAME"}
+
+      # installers only, the update files next to them are unused
+      - name: upload
+        run: |
+          shopt -s nullglob
+          gh release upload "$RELEASE" --clobber dist/*.{AppImage,dmg,exe}
