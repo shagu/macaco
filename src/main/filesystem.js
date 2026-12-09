@@ -168,14 +168,12 @@ class Filesystem {
 
   // blend the foil overlay onto the card, nativeImage decodes and encodes faster than a pixel library
   foil (artwork) {
-    const foilDev = path.join(__dirname, '..', '..', 'assets', 'cards', 'foil.png')
-    const foilProd = path.join(process.resourcesPath, '..', '..', 'assets', 'cards', 'foil.png')
-
     const base = nativeImage.createFromPath(artwork)
     if (base.isEmpty()) throw new Error(`Could not read image ${artwork}`)
 
     const size = base.getSize()
-    const overlay = nativeImage.createFromPath(fs.existsSync(foilDev) ? foilDev : foilProd)
+    const overlayFile = path.join(__dirname, '..', '..', 'assets', 'cards', 'foil.png')
+    const overlay = nativeImage.createFromPath(overlayFile)
       .resize({ width: size.width, height: size.height })
 
     const bottom = base.toBitmap()
