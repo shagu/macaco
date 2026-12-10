@@ -41,9 +41,11 @@ export default class UIWindowMenuStatistics extends HTMLElement {
       width: min-content;
       max-height: max-content;
 
-      background: var(--window-light);
-      border: 1px var(--border-normal) solid;
-      box-shadow: 0px 0px 5px var(--border-dark);
+      background: var(--surface-panel);
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: var(--blur);
 
       padding: 5px;
       z-index: 16;
@@ -53,7 +55,8 @@ export default class UIWindowMenuStatistics extends HTMLElement {
       margin: 4px 2px;
       padding: 4px;
       background-color: var(--widget-normal);
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
       text-align: left;
     }
 
@@ -85,7 +88,8 @@ export default class UIWindowMenuStatistics extends HTMLElement {
     #header {
       margin: 4px 2px;
       padding: 4px;
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
     }
 
     #header #title {

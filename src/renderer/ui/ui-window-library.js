@@ -24,6 +24,23 @@ export default class UIWindowLibrary extends HTMLElement {
       /* one width for both lists, the scrollbar is part of it */
       width: 280px;
       box-sizing: border-box;
+      background: var(--surface-sidebar);
+      color: var(--font-normal);
+
+      /* swap the whole palette of this subtree, a theme can make sidebars dark */
+      --font-dark: var(--sidebar-font-dark);
+      --font-normal: var(--sidebar-font-normal);
+      --font-light: var(--sidebar-font-light);
+      --border-dark: var(--sidebar-border-dark);
+      --border-normal: var(--sidebar-border-normal);
+      --border-light: var(--sidebar-border-light);
+      --widget-dark: var(--sidebar-widget-dark);
+      --widget-normal: var(--sidebar-widget-normal);
+      --widget-light: var(--sidebar-widget-light);
+      --color-hover: var(--sidebar-color-hover);
+      --color-select: var(--sidebar-color-select);
+      --color-accent: var(--sidebar-color-accent);
+      --color-notify: var(--sidebar-color-notify);
     }
 
     hr {
@@ -46,8 +63,10 @@ export default class UIWindowLibrary extends HTMLElement {
       margin: 1px;
       padding: 6px;
       text-overflow: ellipsis;
-      border: 1px var(--window-light) solid;
-      background-color: var(--window-light);
+      border: var(--border-width) var(--surface-sidebar) solid;
+      background-color: var(--surface-sidebar);
+      color: var(--font-normal);
+      border-radius: var(--radius-sm);
 
       width: Calc(100% - 2px);
     }
@@ -63,9 +82,10 @@ export default class UIWindowLibrary extends HTMLElement {
 
       margin: 1px;
       padding: 6px;
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
       background: var(--widget-normal);
       color: var(--font-normal);
+      border-radius: var(--radius-sm);
 
       width: Calc(100% - 2px);
     }
@@ -77,7 +97,8 @@ export default class UIWindowLibrary extends HTMLElement {
 
       margin: 1px;
       padding: 6px;
-      border: 1px var(--window-light) solid;
+      border: var(--border-width) var(--surface-sidebar) solid;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       white-space: nowrap;
     }
@@ -92,12 +113,12 @@ export default class UIWindowLibrary extends HTMLElement {
 
     #setlist div:hover {
       background: var(--color-hover);
-      border: 1px var(--color-hover) solid;
+      border-color: var(--color-hover);
     }
 
     #setlist div.active {
       background: var(--color-select);
-      border: 1px var(--color-select) solid;
+      border-color: var(--color-select);
     }
 
     #setlist .count {
@@ -106,12 +127,12 @@ export default class UIWindowLibrary extends HTMLElement {
 
     #folder-input:hover {
       background: var(--color-hover);
-      border: 1px var(--color-hover) solid;
+      border-color: var(--color-hover);
     }
 
     #folder-input.active {
       background: var(--widget-normal);
-      border: 1px var(--color-notify) solid;
+      border-color: var(--color-notify);
       cursor: text;
       outline: none;
       color: var(--font-normal);

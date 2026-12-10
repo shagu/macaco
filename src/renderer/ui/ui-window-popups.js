@@ -29,8 +29,8 @@ export default class UIWindowPopups extends HTMLElement {
       padding: 0px 12px;
       box-sizing: border-box;
 
-      border-top: 1px var(--border-dark) solid;
-      background: var(--window-normal);
+      border-top: var(--border-width) var(--border-dark) solid;
+      background: var(--surface-header);
 
       animation: popup-open 0.25s ease-out;
       transition: height 0.25s ease-in, border-top-width 0.25s ease-in, opacity 0.25s ease-in;
@@ -70,7 +70,8 @@ export default class UIWindowPopups extends HTMLElement {
       /* stays flush right even without a description */
       margin-left: auto;
 
-      background: var(--window-dark);
+      background: var(--widget-dark);
+      border-radius: var(--radius-sm);
     }
 
     .fill {

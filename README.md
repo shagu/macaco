@@ -19,6 +19,10 @@ Macaco can add new cards to your library by simply typing the `set` and the `num
 | :-------------------------------------------------------: | :----------------------------------------------------: |
 | [![light](preview-light.png)](preview-light.png?raw=true) | [![dark](preview-dark.png)](preview-dark.png?raw=true) |
 
+## Themes
+
+The appearance is picked in the settings. Default and Legacy follow the system light and dark mode, with Default adding softer corners. Glass is a light theme, Cupertino follows the system with frosted panels and OLED uses true black surfaces.
+
 ## Download
 
 Files are provided on the **[Release & Download Page](https://github.com/shagu/macaco/releases/latest)** for the following platforms:

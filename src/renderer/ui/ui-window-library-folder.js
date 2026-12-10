@@ -18,7 +18,8 @@ export default class UIWindowLibraryFolder extends HTMLElement {
       margin: 1px;
       padding: 6px;
       text-overflow: ellipsis;
-      border: 1px var(--window-light) solid;
+      border: var(--border-width) var(--surface-sidebar) solid;
+      border-radius: var(--radius-sm);
 
       display: grid;
       grid-template-columns: 1fr auto;
@@ -29,21 +30,21 @@ export default class UIWindowLibraryFolder extends HTMLElement {
 
     #folder:hover {
       background: var(--color-hover);
-      border: 1px var(--color-hover) solid;
+      border-color: var(--color-hover);
     }
 
     #folder.active {
       background: var(--color-select);
-      border: 1px var(--color-select) solid;
+      border-color: var(--color-select);
     }
 
     #folder.recent {
-      border: 1px var(--color-accent) solid;
+      border-color: var(--color-accent);
     }
 
     #folder.drag {
       background: var(--color-accent);
-      border: 1px var(--color-accent) solid;
+      border-color: var(--color-accent);
     }
 
     #caption {

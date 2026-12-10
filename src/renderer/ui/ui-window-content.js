@@ -50,8 +50,8 @@ export default class UIWindowContent extends HTMLElement {
       margin: -5px -5px 0 -5px;
       padding: 6px;
 
-      background: var(--window-normal);
-      border-bottom: 1px var(--border-dark) solid;
+      background: var(--surface-header);
+      border-bottom: var(--border-width) var(--border-dark) solid;
     }
 
     :host(.sets) #sets-toolbar {

@@ -18,7 +18,8 @@ export default class UIWindowSidebarMulti extends HTMLElement {
     #cards .frame {
       margin: 0px 2px 2px;
       padding: 4px;
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
     }
 
     #cards .frame:hover {

@@ -32,9 +32,11 @@ export default class UIWindowContext extends HTMLElement {
       min-width: 160px;
       max-height: max-content;
 
-      background: var(--window-light);
-      border: 1px var(--border-normal) solid;
-      box-shadow: 0px 0px 5px var(--border-dark);
+      background: var(--surface-panel);
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: var(--blur);
 
       padding: 5px;
     }

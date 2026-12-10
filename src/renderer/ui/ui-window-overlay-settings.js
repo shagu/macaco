@@ -4,6 +4,9 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   static shadow = null
 
   static template = html`
+    <div class="section">${macaco.t('settings.appearance')}</div>
+    <div class="themes" id="themes"></div>
+
     <div class="section">${macaco.t('settings.general')}</div>
     <div class="row">
       <div class="label">${macaco.t('settings.uiLanguage')}</div>
@@ -57,7 +60,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
         <m-button id="repairAll">${macaco.t('settings.repair')}</m-button>
       </div>
       <div id="broken"></div>
-
       <div class="action" id="placeholderRow">
         <div class="text" id="placeholdersLabel"></div>
         <m-button id="deletePlaceholders">${macaco.t('settings.delete')}</m-button>
@@ -72,14 +74,14 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     <hr/>
 
     <div id="footer">
-      <m-button id="save">${macaco.t('settings.save')}</m-button>
+      <m-button id="close">${macaco.t('settings.close')}</m-button>
     </div>
   `
 
   static style = css`
     :host {
       display: block;
-      width: 520px;
+      width: 560px;
       box-sizing: border-box;
       padding: 8px;
     }
@@ -111,6 +113,93 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       word-break: break-all;
     }
 
+    /* one color icon per theme, the palette is set inline from shared/themes.js */
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 0 4px 2px;
+    }
+
+    .theme {
+      display: grid;
+      grid-template-rows: 26px auto;
+      gap: 4px;
+      box-sizing: border-box;
+      appearance: none;
+
+      margin: 0;
+      padding: 4px;
+      border: var(--border-width) var(--border-light) solid;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--font-normal);
+      font: inherit;
+      font-size: 8pt;
+      line-height: 1.1;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .theme:hover {
+      background: var(--color-hover);
+    }
+
+    .theme.active {
+      background: var(--color-accent);
+      border-color: var(--color-notify);
+    }
+
+    .theme:focus-visible {
+      outline: 1px var(--color-notify) solid;
+    }
+
+    .theme .preview {
+      position: relative;
+      display: flex;
+      overflow: hidden;
+      border: 1px var(--border-light) solid;
+      border-radius: var(--radius-sm);
+    }
+
+    .theme .half {
+      position: relative;
+      flex: 1;
+    }
+
+    .theme .bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 7px;
+    }
+
+    .theme .side {
+      position: absolute;
+      left: 0;
+      top: 7px;
+      bottom: 0;
+      width: 22%;
+    }
+
+    .theme .dot {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .theme .name {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      line-height: 1.1;
+    }
+
     .hint {
       padding: 0 4px 4px 142px;
       color: var(--font-dark);
@@ -127,8 +216,10 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     select {
       box-sizing: border-box;
       width: 100%;
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
       background: var(--widget-normal);
+      color: var(--font-normal);
       padding: 4px;
     }
 
@@ -138,6 +229,10 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       font-size: small;
     }
 
+    #actions {
+      display: none;
+    }
+
     .action {
       display: flex;
       align-items: center;
@@ -145,7 +240,8 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       gap: 12px;
 
       padding: 4px;
-      border: 1px var(--border-light) solid;
+      border: var(--border-width) var(--border-light) solid;
+      border-radius: var(--radius-sm);
       margin-bottom: 4px;
     }
 
@@ -203,11 +299,19 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       display: flex;
       justify-content: flex-end;
       padding: 4px;
+
+      /* the dialog scrolls on small windows, keep the close button in reach */
+      position: sticky;
+      bottom: 0;
+      background: var(--surface-panel);
     }
   `
 
   dom = {}
   report = { entries: [], broken: [] }
+  theme = macaco.themes.fallback
+  request = 0
+  loaded = 'en'
 
   unit (bytes) {
     if (!bytes) return '0 B'
@@ -218,40 +322,121 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     return `${(bytes / Math.pow(1024, index)).toFixed(index === 0 ? 0 : 1)} ${sizes[index]}`
   }
 
+  // a small window icon per theme: header bar, sidebar and an accent dot.
+  // system themes show the light and the dark palette side by side
+  buildThemes () {
+    for (const key of macaco.themes.list) {
+      const theme = macaco.themes.get(key)
+      const modes = theme.scheme === 'system' ? ['light', 'dark'] : [theme.scheme]
+
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'theme'
+      button.dataset.key = key
+      button.title = theme.label
+      button.setAttribute('aria-pressed', 'false')
+
+      const preview = document.createElement('span')
+      preview.className = 'preview'
+
+      // the icon carries the palette and the corner radius of the theme
+      const primary = macaco.themes.parse(key, modes[0])
+      preview.style.borderRadius = primary['--radius']
+
+      for (const mode of modes) {
+        const tokens = macaco.themes.parse(key, mode)
+
+        const half = document.createElement('span')
+        half.className = 'half'
+        half.style.background = tokens['--surface-content']
+
+        const bar = document.createElement('span')
+        bar.className = 'bar'
+        bar.style.background = tokens['--surface-header']
+        half.appendChild(bar)
+
+        const side = document.createElement('span')
+        side.className = 'side'
+        side.style.background = tokens['--surface-sidebar']
+        half.appendChild(side)
+
+        preview.appendChild(half)
+      }
+
+      const dot = document.createElement('span')
+      dot.className = 'dot'
+      dot.style.background = primary['--color-notify']
+      preview.appendChild(dot)
+
+      const name = document.createElement('span')
+      name.className = 'name'
+      name.textContent = theme.label
+
+      button.append(preview, name)
+      button.onclick = () => this.selectTheme(key)
+
+      this.dom.themes.appendChild(button)
+    }
+  }
+
+  markTheme (key) {
+    this.theme = key
+
+    for (const element of this.dom.themes.querySelectorAll('.theme')) {
+      const active = element.dataset.key === key
+      element.classList.toggle('active', active)
+      element.setAttribute('aria-pressed', `${active}`)
+    }
+  }
+
+  selectTheme (key) {
+    this.markTheme(key)
+    this.apply()
+  }
+
   fill (settings) {
     this.dom.path.innerHTML = settings.path || macaco.t('settings.notSelected')
+
+    this.markTheme(macaco.themes.list.includes(settings.theme) ? settings.theme : macaco.themes.fallback)
     this.dom.uiLanguage.value = settings.uiLanguage || 'en'
     this.dom.language.value = settings.language
     this.dom.currency.value = settings.currency
     this.dom.emptyFolders.checked = !!settings.emptyFolders
   }
 
-  save (parent) {
-    const previous = macaco.settings.uiLanguage
+  // every control writes right away, there is no save button
+  apply () {
     const values = {
       ...macaco.settings,
+      theme: this.theme,
       uiLanguage: this.dom.uiLanguage.value,
       language: this.dom.language.value,
       currency: this.dom.currency.value,
       emptyFolders: this.dom.emptyFolders.checked
     }
 
-    // apply locally first, the reload triggered by the main process must already use it
+    // apply locally first, a theme switch must not wait for the disk
     macaco.settings = values
     macaco.events.invoke('update-settings', values)
 
-    const reload = values.uiLanguage !== previous
+    const request = ++this.request
 
     macaco.ipc.invoke('set-settings', values).then((settings) => {
       if (!settings) return
+
+      // the texts are rendered once, so a language change needs a reload,
+      // also when a later change made this response stale
+      if (settings.uiLanguage !== this.loaded) {
+        window.location.reload()
+        return
+      }
+
+      // a slow currency rescan must not overwrite a later change
+      if (request !== this.request) return
+
       macaco.settings = settings
       macaco.events.invoke('update-settings', settings)
-
-      // the texts are rendered once, so a language change needs a reload
-      if (reload && settings.uiLanguage === values.uiLanguage) window.location.reload()
     })
-
-    parent.hide()
   }
 
   /* maintenance */
@@ -266,6 +451,8 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   }
 
   renderMaintenance () {
+    this.dom.actions.style.display = 'block'
+
     const broken = this.report.broken
     const entries = this.report.entries
     const problems = entries.filter((entry) => entry.problem)
@@ -333,6 +520,9 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   }
 
   set (parent) {
+    // the language the texts were rendered with, a change reloads the window
+    this.loaded = macaco.settings.uiLanguage || 'en'
+
     macaco.ipc.invoke('get-settings').then((settings) => {
       if (!settings) return
       macaco.settings = settings
@@ -347,7 +537,13 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       macaco.ipc.invoke('set-collection')
     }
 
-    this.dom.save.onclick = (ev) => this.save(parent)
+    // no save button: every change is written immediately
+    this.dom.uiLanguage.onchange = () => this.apply()
+    this.dom.language.onchange = () => this.apply()
+    this.dom.currency.onchange = () => this.apply()
+    this.dom.emptyFolders.onchange = () => this.apply()
+
+    this.dom.close.onclick = (ev) => parent.hide()
     this.dom.repairAll.onclick = (ev) => this.repair(this.report.broken)
 
     this.dom.deletePlaceholders.onclick = (ev) => {
@@ -369,6 +565,9 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     for (const e of this.shadow.querySelectorAll('*')) {
       if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
     }
+
+    this.buildThemes()
+    this.markTheme(this.theme)
 
     // interface languages, see shared/locale/index.js
     for (const language of macaco.locale.uiLanguages) {

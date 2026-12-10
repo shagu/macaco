@@ -11,13 +11,15 @@ export default class MButton extends HTMLElement {
   static style = css`
     :host {
       display: inline-block;
+      color: var(--font-normal);
 
       width: fit-content;
       height: fit-content;
       box-sizing: border-box;
 
       background: var(--widget-light);
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
       padding: 6px;
     }
 
@@ -40,7 +42,7 @@ export default class MButton extends HTMLElement {
     :host(:disabled), :host([disabled]) {
       pointer-events: none;
       background: var(--widget-dark);
-      border: 1px var(--border-light) solid;
+      border: var(--border-width) var(--border-light) solid;
       filter: grayscale(75%);
       color: var(--font-dark);
     }

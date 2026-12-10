@@ -30,11 +30,15 @@ const macaco = {
   locale:
     require('../shared/locale/index.js'),
 
+  themes:
+    require('../shared/themes.js'),
+
   settings: window.macacoSettings || {
     path: '',
     language: 'de',
     currency: 'eur',
     uiLanguage: 'en',
+    theme: 'rounded',
     emptyFolders: false
   },
 

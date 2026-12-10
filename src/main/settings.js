@@ -9,6 +9,7 @@ const defaults = {
   language: 'de',
   currency: 'eur',
   uiLanguage: 'en',
+  theme: 'rounded',
   emptyFolders: false
 }
 

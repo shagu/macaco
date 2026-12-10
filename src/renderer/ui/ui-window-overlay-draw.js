@@ -66,7 +66,8 @@ export default class UIWindowOverlayDraw extends HTMLElement {
       margin: 0px 4px;
       padding: 4px;
       background-color: var(--widget-normal);
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
     }
 
     m-button {

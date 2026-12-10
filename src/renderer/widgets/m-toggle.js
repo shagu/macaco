@@ -16,7 +16,8 @@ export default class MToggle extends HTMLElement {
       align-items: stretch;
 
       box-sizing: border-box;
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
       overflow: hidden;
       background: var(--widget-light);
     }
@@ -29,7 +30,7 @@ export default class MToggle extends HTMLElement {
     }
 
     ::slotted(.segment) {
-      border-left: 1px var(--border-normal) solid;
+      border-left: var(--border-width) var(--border-normal) solid;
     }
 
     ::slotted(:hover) {

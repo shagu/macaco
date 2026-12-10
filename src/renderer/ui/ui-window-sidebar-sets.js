@@ -59,18 +59,29 @@ export default class UIWindowSidebarSets extends HTMLElement {
     #image {
       width: 100%;
       aspect-ratio: 2.5/3.5;
-      border: 1px var(--border-normal) solid;
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius-sm);
       box-sizing: border-box;
     }
 
     #metadata {
       overflow: auto;
-      border: 1px var(--border-normal) solid;
-      background: var(--window-dark);
+      border: var(--border-width) var(--border-normal) solid;
+      background: var(--surface-content);
+      color: var(--font-normal);
       padding: 4px;
       line-height: 20px;
       text-align: left;
       margin: 4px 0px;
+      border-radius: var(--radius-sm);
+
+      /* the box sits on the content surface again, undo the sidebar palette */
+      --font-dark: var(--content-font-dark);
+      --font-normal: var(--content-font-normal);
+      --font-light: var(--content-font-light);
+      --border-dark: var(--content-border-dark);
+      --border-normal: var(--content-border-normal);
+      --border-light: var(--content-border-light);
     }
 
     #metadata img {
@@ -89,13 +100,13 @@ export default class UIWindowSidebarSets extends HTMLElement {
       font-style: italic;
       color: var(--font-dark);
 
-      border-top: 1px var(--border-normal) solid;
+      border-top: var(--border-width) var(--border-normal) solid;
       padding: 2px 0px;
       margin: 4px 0px;
     }
 
     #metadata #type {
-      border-bottom: 1px var(--border-normal) solid;
+      border-bottom: var(--border-width) var(--border-normal) solid;
       padding: 2px 0px;
       margin: 4px 0px;
     }

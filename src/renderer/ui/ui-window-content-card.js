@@ -16,6 +16,7 @@ export default class UIWindowContentCard extends HTMLElement {
       width: 128px;
       min-height: 200px;
       border: 1px rgba(0,0,0,0) solid;
+      border-radius: var(--radius-sm);
       position: relative;
       z-index: 1;
     }
@@ -30,7 +31,7 @@ export default class UIWindowContentCard extends HTMLElement {
 
     :host(.recent) {
       background: var(--color-hover);
-      border: 1px var(--color-notify) solid;
+      border-color: var(--color-notify);
     }
 
     * {

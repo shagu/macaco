@@ -21,9 +21,16 @@ export default class UIWindowOverlay extends HTMLElement {
       transform: translate(-50%, -50%);
       z-index: 32;
 
-      background: var(--window-light);
-      border: 1px var(--border-normal) solid;
-      box-shadow: 0px 0px 20px #000;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+
+      background: var(--surface-panel);
+      border: var(--border-width) var(--border-normal) solid;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: var(--blur);
+      overflow: hidden;
 
       visibility: hidden;
       opacity: 0;
@@ -37,6 +44,7 @@ export default class UIWindowOverlay extends HTMLElement {
 
     #bar {
       display: none;
+      flex: none;
       align-items: center;
       justify-content: space-between;
       gap: 24px;
@@ -44,8 +52,8 @@ export default class UIWindowOverlay extends HTMLElement {
       padding: 6px;
       height: 36px;
 
-      background: var(--window-normal);
-      border-bottom: 1px var(--border-dark) solid;
+      background: var(--surface-header);
+      border-bottom: var(--border-width) var(--border-dark) solid;
     }
 
     :host(.bar) #bar {
@@ -54,6 +62,12 @@ export default class UIWindowOverlay extends HTMLElement {
 
     :host(.bar) #close {
       display: none;
+    }
+
+    /* tall dialogs scroll under their title bar instead of growing off screen */
+    #popup {
+      min-height: 0;
+      overflow-y: auto;
     }
 
     #title {

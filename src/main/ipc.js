@@ -5,6 +5,7 @@ const metadata = require('./metadata.js')
 const filesystem = require('./filesystem.js')
 const cardutil = require('../shared/card.js')
 const settings = require('./settings.js')
+const theme = require('./theme.js')
 const i18n = require('./i18n.js')
 
 // mark printings the collection owns and point them at their image file
@@ -89,11 +90,18 @@ class Ipc {
       language: values.language,
       currency: values.currency,
       uiLanguage: values.uiLanguage,
+      theme: values.theme || current.theme,
       emptyFolders: !!values.emptyFolders
     })
 
-    // the primary currency and the default language apply to every card
-    if (collection.folder) {
+    // the native scheme follows the chosen theme
+    theme.apply(updated.theme)
+
+    // only the card language and the currency change every card, a theme or
+    // an empty-folder toggle is renderer side and must not rescan the library
+    const rescan = values.language !== current.language || values.currency !== current.currency
+
+    if (collection.folder && rescan) {
       await collection.set(collection.folder, true)
       shared.window.webContents.send('update-collection', collection.folder, collection.collection)
     }

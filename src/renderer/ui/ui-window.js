@@ -35,8 +35,8 @@ export default class UIWindow extends HTMLElement {
       grid-template-columns: auto 1fr auto;
       grid-template-rows: auto 1fr auto auto;
 
-      border: 1px var(--border-dark) solid;
-      background: var(--window-light);
+      border: var(--border-width) var(--border-dark) solid;
+      background: var(--surface-page);
       box-sizing: border-box;
     }
 
@@ -56,12 +56,12 @@ export default class UIWindow extends HTMLElement {
       overflow-y: auto;
       overflow-x: hidden;
 
-      background: var(--window-dark);
+      background: var(--surface-content);
       padding: 5px;
 
-      border-left: 1px var(--border-normal) solid;
-      border-right: 1px var(--border-normal) solid;
-      border-bottom: 1px var(--border-normal) solid;
+      border-left: var(--border-width) var(--border-normal) solid;
+      border-right: var(--border-width) var(--border-normal) solid;
+      border-bottom: var(--border-width) var(--border-normal) solid;
     }
 
     #sidebar {

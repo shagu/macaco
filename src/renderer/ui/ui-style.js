@@ -9,7 +9,7 @@ style.innerHTML = `
 
     user-select: none;
     color: var(--font-normal);
-    background-color: var(--window-light);
+    background: var(--backdrop);
   }
 `
 

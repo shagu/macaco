@@ -44,12 +44,12 @@ export default class UIWindowHeader extends HTMLElement {
   static style = css`
     :host {
       grid-area: header;
-      background: var(--window-normal);
+      background: var(--surface-header);
       padding: 6px;
       display: grid;
       grid-template-columns: auto auto auto 1fr auto auto;
       gap: 24px;
-      border-bottom: 1px var(--border-dark) solid;
+      border-bottom: var(--border-width) var(--border-dark) solid;
 
       height: 36px;
       -webkit-app-region: drag;

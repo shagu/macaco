@@ -13,6 +13,23 @@ export default class UIWindowSidebar extends HTMLElement {
 
   static style = css`
     :host {
+      background: var(--surface-sidebar);
+      color: var(--font-normal);
+
+      /* see ui-window-library.js, the sidebar mirrors its palette */
+      --font-dark: var(--sidebar-font-dark);
+      --font-normal: var(--sidebar-font-normal);
+      --font-light: var(--sidebar-font-light);
+      --border-dark: var(--sidebar-border-dark);
+      --border-normal: var(--sidebar-border-normal);
+      --border-light: var(--sidebar-border-light);
+      --widget-dark: var(--sidebar-widget-dark);
+      --widget-normal: var(--sidebar-widget-normal);
+      --widget-light: var(--sidebar-widget-light);
+      --color-hover: var(--sidebar-color-hover);
+      --color-select: var(--sidebar-color-select);
+      --color-accent: var(--sidebar-color-accent);
+      --color-notify: var(--sidebar-color-notify);
     }
 
     #container-box {

@@ -4,6 +4,7 @@ const electron = require('electron')
 
 const shared = require('./shared.js')
 const settings = require('./settings.js')
+const theme = require('./theme.js')
 const ipc = require('./ipc.js')
 
 electron.app.whenReady().then(async () => {
@@ -29,6 +30,10 @@ electron.app.whenReady().then(async () => {
   shared.rootdir = rootdir
   shared.userdir = userdir
   shared.window = window
+
+  // follow the saved theme before the first paint
+  theme.apply(settings.read().theme)
+  theme.watch()
 
   // setup content, handlers first so the preload can read the settings synchronously
   window.setMenu(null)
@@ -62,23 +67,4 @@ electron.app.whenReady().then(async () => {
     window.webContents.setDevToolsWebContents(devtools.webContents)
     window.webContents.openDevTools({ mode: 'detach' })
   }
-
-  // detect darkmode on system theme change
-  let themeLock = false
-  electron.nativeTheme.on('updated', () => {
-    // ignore theme events during update
-    if (themeLock) return
-
-    // lock theme change events for 100ms
-    themeLock = true
-    setTimeout(() => { themeLock = false }, 100)
-
-    // setting the themeSource to 'system' will not update to the current
-    // system mode if the value wasn't set to 'dark' & 'light' before
-    electron.nativeTheme.themeSource = 'dark'
-    electron.nativeTheme.themeSource = 'light'
-
-    // now we can reset back to 'system' in order to refresh current mode
-    electron.nativeTheme.themeSource = 'system'
-  })
 })
