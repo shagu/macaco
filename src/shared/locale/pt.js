@@ -87,13 +87,13 @@ module.exports = {
   'settings.notSelected': 'Nada selecionado',
   'settings.emptyFolders': 'Pastas vazias',
   'settings.showEmpty': 'mostrar pastas sem cartas',
-  'settings.emptyHint': 'As pastas ocultas aparecem enquanto arrastas cartas.',
+
   'settings.uiLanguage': 'Idioma da interface',
-  'settings.uiLanguageHint': 'A janela recarrega para aplicar.',
+
   'settings.language': 'Idioma das cartas',
-  'settings.languageHint': 'Predefinido para cartas novas.',
+
   'settings.currency': 'Moeda',
-  'settings.currencyHint': 'Loja usada na grelha, no rodapé e nas estatísticas.',
+
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dólar (CardKingdom)',
   'settings.close': 'Fechar',

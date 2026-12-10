@@ -8,6 +8,8 @@ const downloader = require('./downloader.js')
 const cardutil = require('../shared/card.js')
 const { nativeImage } = require('electron')
 
+const cachePattern = /^(full|preview)_\[(.+)\]\.jpg$/
+
 class Filesystem {
   identifier (card) {
     return cardutil.identifier(card)
@@ -83,6 +85,23 @@ class Filesystem {
     }
   }
 
+  // async twin of isImage, a bulk check must not block the main process
+  async isImageAsync (file) {
+    try {
+      const handle = await fs.promises.open(file, 'r')
+
+      try {
+        const header = Buffer.alloc(3)
+        await handle.read(header, 0, 3, 0)
+        return header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff
+      } finally {
+        await handle.close()
+      }
+    } catch (err) {
+      return false
+    }
+  }
+
   // cached images with their kind and identifier
   cacheList () {
     const dir = path.join(shared.userdir, 'images')
@@ -91,7 +110,7 @@ class Filesystem {
     const entries = []
 
     for (const name of fs.readdirSync(dir)) {
-      const match = name.match(/^(full|preview)_\[(.+)\]\.jpg$/)
+      const match = name.match(cachePattern)
       if (!match) continue
 
       entries.push({
@@ -101,6 +120,34 @@ class Filesystem {
         edition: match[2].split('.')[0],
         path: path.join(dir, name),
         size: fs.statSync(path.join(dir, name)).size
+      })
+    }
+
+    return entries
+  }
+
+  // async twin of cacheList for the background image check
+  async cacheListAsync () {
+    const dir = path.join(shared.userdir, 'images')
+    if (!fs.existsSync(dir)) return []
+
+    const entries = []
+
+    for (const name of await fs.promises.readdir(dir)) {
+      const match = name.match(cachePattern)
+      if (!match) continue
+
+      const file = path.join(dir, name)
+      const size = await fs.promises.stat(file).then((stat) => stat.size, () => null)
+      if (size === null) continue
+
+      entries.push({
+        name,
+        kind: match[1],
+        identifier: match[2],
+        edition: match[2].split('.')[0],
+        path: file,
+        size
       })
     }
 

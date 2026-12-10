@@ -87,13 +87,13 @@ module.exports = {
   'settings.notSelected': 'Not selected',
   'settings.emptyFolders': 'Empty Folders',
   'settings.showEmpty': 'show folders without cards',
-  'settings.emptyHint': 'Hidden folders show up while cards are dragged.',
+
   'settings.uiLanguage': 'Interface Language',
-  'settings.uiLanguageHint': 'The window reloads to apply it.',
+
   'settings.language': 'Card Language',
-  'settings.languageHint': 'Default for new cards.',
+
   'settings.currency': 'Currency',
-  'settings.currencyHint': 'Vendor used for grid, footer and statistics.',
+
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dollar (CardKingdom)',
   'settings.close': 'Close',

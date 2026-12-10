@@ -16,9 +16,19 @@ const shared = require('./shared.js')
 const settings = require('./settings.js')
 const i18n = require('./i18n.js')
 
+const fileExists = async (file) => {
+  try {
+    await fs.promises.access(file)
+    return true
+  } catch (err) {
+    return false
+  }
+}
+
 class Collection {
   collection = {}
   folder = ''
+  checking = null
 
   /* set collection to a folder */
   async set (folder, force) {
@@ -152,26 +162,41 @@ class Collection {
     return list
   }
 
-  // look for unusable images in the cache and in the collection folder
+  // look for unusable images in the cache and in the collection folder.
+  // runs in the background and yields on every file, one concurrent scan is enough
   imageCheck () {
+    if (!this.checking) {
+      this.checking = this.scanImages()
+      this.checking.then(() => { this.checking = null }, () => { this.checking = null })
+    }
+
+    return this.checking
+  }
+
+  async scanImages () {
     const backside = path.join(shared.rootdir, 'assets', 'cards', 'background.jpg')
     const backsize = fs.existsSync(backside) ? fs.statSync(backside).size : 0
+    const used = this.usedIdentifiers()
+    const entries = []
 
-    const entries = this.cacheEntries().map((entry) => {
+    for (const entry of await filesystem.cacheListAsync()) {
       let problem = null
 
       if (entry.size === 0) problem = 'empty'
       else if (backsize && entry.size === backsize) problem = 'backside'
-      else if (!filesystem.isImage(entry.path)) problem = 'broken'
+      else if (!await filesystem.isImageAsync(entry.path)) problem = 'broken'
 
-      return { ...entry, problem }
-    })
+      entries.push({ ...entry, used: used.has(entry.identifier), problem })
+    }
+
+    entries.sort((a, b) => a.identifier.localeCompare(b.identifier))
 
     const broken = []
 
     for (const cards of Object.values(this.collection)) {
       for (const card of cards) {
-        const reason = !card.fsurl || !fs.existsSync(card.fsurl) ? 'missing' : filesystem.isImage(card.fsurl) ? null : 'broken'
+        const exists = card.fsurl && await fileExists(card.fsurl)
+        const reason = !exists ? 'missing' : !await filesystem.isImageAsync(card.fsurl) ? 'broken' : null
         if (!reason) continue
 
         broken.push({
@@ -191,13 +216,20 @@ class Collection {
     return { entries, broken }
   }
 
-  // cached images, flagged whether the loaded collection references them
-  cacheEntries () {
+  // identifiers the loaded collection references
+  usedIdentifiers () {
     const used = new Set()
 
     for (const cards of Object.values(this.collection)) {
       for (const card of cards) used.add(filesystem.identifier(card))
     }
+
+    return used
+  }
+
+  // cached images, flagged whether the loaded collection references them
+  cacheEntries () {
+    const used = this.usedIdentifiers()
 
     return filesystem.cacheList()
       .map((entry) => ({ ...entry, used: used.has(entry.identifier) }))

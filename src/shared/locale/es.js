@@ -87,13 +87,13 @@ module.exports = {
   'settings.notSelected': 'Sin seleccionar',
   'settings.emptyFolders': 'Carpetas vacías',
   'settings.showEmpty': 'mostrar carpetas sin cartas',
-  'settings.emptyHint': 'Las carpetas ocultas aparecen mientras arrastras cartas.',
+
   'settings.uiLanguage': 'Idioma de la interfaz',
-  'settings.uiLanguageHint': 'La ventana se recarga para aplicarlo.',
+
   'settings.language': 'Idioma de las cartas',
-  'settings.languageHint': 'Predeterminado para cartas nuevas.',
+
   'settings.currency': 'Moneda',
-  'settings.currencyHint': 'Tienda usada en la cuadrícula, el pie y las estadísticas.',
+
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dólar (CardKingdom)',
   'settings.close': 'Cerrar',

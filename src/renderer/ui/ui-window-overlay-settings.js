@@ -12,7 +12,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       <div class="label">${macaco.t('settings.uiLanguage')}</div>
       <div class="control"><select id="uiLanguage"></select></div>
     </div>
-    <div class="hint">${macaco.t('settings.uiLanguageHint')}</div>
 
     <div class="section">${macaco.t('settings.library')}</div>
     <div class="row">
@@ -32,14 +31,12 @@ export default class UIWindowOverlaySettings extends HTMLElement {
         </label>
       </div>
     </div>
-    <div class="hint">${macaco.t('settings.emptyHint')}</div>
 
     <div class="section">${macaco.t('settings.cards')}</div>
     <div class="row">
       <div class="label">${macaco.t('settings.language')}</div>
       <div class="control"><select id="language"></select></div>
     </div>
-    <div class="hint">${macaco.t('settings.languageHint')}</div>
     <div class="row">
       <div class="label">${macaco.t('settings.currency')}</div>
       <div class="control">
@@ -49,7 +46,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
         </select>
       </div>
     </div>
-    <div class="hint">${macaco.t('settings.currencyHint')}</div>
 
     <div class="section">${macaco.t('settings.maintenance')}</div>
     <div id="summary"></div>
@@ -59,7 +55,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
         <div class="text" id="brokenLabel"></div>
         <m-button id="repairAll">${macaco.t('settings.repair')}</m-button>
       </div>
-      <div id="broken"></div>
       <div class="action" id="placeholderRow">
         <div class="text" id="placeholdersLabel"></div>
         <m-button id="deletePlaceholders">${macaco.t('settings.delete')}</m-button>
@@ -123,13 +118,13 @@ export default class UIWindowOverlaySettings extends HTMLElement {
 
     .theme {
       display: grid;
-      grid-template-rows: 26px auto;
-      gap: 4px;
+      grid-template-rows: 38px auto;
+      gap: 5px;
       box-sizing: border-box;
       appearance: none;
 
       margin: 0;
-      padding: 4px;
+      padding: 5px;
       border: var(--border-width) var(--border-light) solid;
       border-radius: var(--radius-sm);
       background: transparent;
@@ -172,23 +167,23 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       left: 0;
       right: 0;
       top: 0;
-      height: 7px;
+      height: 11px;
     }
 
     .theme .side {
       position: absolute;
       left: 0;
-      top: 7px;
+      top: 11px;
       bottom: 0;
-      width: 22%;
+      width: 24%;
     }
 
     .theme .dot {
       position: absolute;
-      right: 4px;
-      bottom: 4px;
-      width: 5px;
-      height: 5px;
+      right: 5px;
+      bottom: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
     }
 
@@ -198,12 +193,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       justify-content: center;
       min-height: 20px;
       line-height: 1.1;
-    }
-
-    .hint {
-      padding: 0 4px 4px 142px;
-      color: var(--font-dark);
-      font-size: small;
     }
 
     .check {
@@ -229,8 +218,14 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       font-size: small;
     }
 
+    /* the rows keep their space while the background scan runs */
     #actions {
-      display: none;
+      transition: opacity 0.15s ease-in;
+    }
+
+    #actions.pending {
+      opacity: 0.4;
+      pointer-events: none;
     }
 
     .action {
@@ -247,39 +242,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
 
     .action .text {
       color: var(--font-normal);
-    }
-
-    #broken {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, 64px);
-      gap: 6px;
-      padding: 0 4px 6px;
-      max-height: 16vh;
-      overflow-y: auto;
-    }
-
-    #broken .card {
-      width: 64px;
-      cursor: pointer;
-    }
-
-    #broken .card img {
-      display: block;
-      width: 64px;
-      height: 90px;
-      background: var(--widget-dark);
-      outline: 1px var(--color-notify) solid;
-      border-radius: 2px;
-    }
-
-    #broken .card span {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 9pt;
-      text-align: center;
-      color: var(--font-dark);
     }
 
     #allGood {
@@ -442,16 +404,42 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   /* maintenance */
 
   refresh () {
+    this.pending()
+
+    // the cache scan reads thousands of files, let the dialog paint first
+    return new Promise((resolve) => setTimeout(resolve, 50))
+      .then(() => macaco.ipc.invoke('cache-check'))
+      .then((report) => {
+        this.report = report || { entries: [], broken: [] }
+        this.renderMaintenance()
+      })
+  }
+
+  // grey placeholders keep the section at its final size while scanning
+  pending () {
+    this.dom.actions.classList.add('pending')
     this.dom.summary.innerText = macaco.t('settings.checking')
 
-    return macaco.ipc.invoke('cache-check').then((report) => {
-      this.report = report || { entries: [], broken: [] }
-      this.renderMaintenance()
-    })
+    for (const row of [this.dom.brokenRow, this.dom.placeholderRow, this.dom.unusedRow]) {
+      row.style.display = 'flex'
+    }
+
+    this.dom.allGood.style.display = 'none'
+    this.dom.brokenLabel.innerText = macaco.t('settings.broken', '...')
+    this.dom.placeholdersLabel.innerText = macaco.t('settings.brokenCache', '...')
+    this.dom.unusedLabel.innerText = macaco.t('settings.unused', '...', '...')
+
+    for (const button of [this.dom.repairAll, this.dom.deletePlaceholders, this.dom.deleteUnused]) {
+      button.disabled = true
+    }
   }
 
   renderMaintenance () {
-    this.dom.actions.style.display = 'block'
+    this.dom.actions.classList.remove('pending')
+
+    for (const button of [this.dom.repairAll, this.dom.deletePlaceholders, this.dom.deleteUnused]) {
+      button.disabled = false
+    }
 
     const broken = this.report.broken
     const entries = this.report.entries
@@ -464,26 +452,6 @@ export default class UIWindowOverlaySettings extends HTMLElement {
 
     this.dom.brokenRow.style.display = broken.length ? 'flex' : 'none'
     this.dom.brokenLabel.innerText = macaco.t('settings.broken', broken.length)
-
-    this.dom.broken.innerHTML = ''
-
-    for (const card of broken) {
-      const element = document.createElement('div')
-      element.className = 'card'
-
-      const image = document.createElement('img')
-      image.src = card.fsurl || '../../assets/cards/background.jpg'
-      element.appendChild(image)
-
-      const name = document.createElement('span')
-      name.textContent = card.identifier
-      element.appendChild(name)
-
-      element.onclick = () => this.repair([card])
-      element.title = `${card.reason}, click to download a fresh image`
-
-      this.dom.broken.appendChild(element)
-    }
 
     this.dom.placeholderRow.style.display = problems.length ? 'flex' : 'none'
     this.dom.placeholdersLabel.innerText = macaco.t('settings.brokenCache', problems.length)

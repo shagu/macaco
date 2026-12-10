@@ -87,13 +87,13 @@ module.exports = {
   'settings.notSelected': 'Nessuna selezione',
   'settings.emptyFolders': 'Cartelle vuote',
   'settings.showEmpty': 'mostra cartelle senza carte',
-  'settings.emptyHint': 'Le cartelle nascoste compaiono mentre trascini le carte.',
+
   'settings.uiLanguage': 'Lingua dell\'interfaccia',
-  'settings.uiLanguageHint': 'La finestra si ricarica per applicarla.',
+
   'settings.language': 'Lingua delle carte',
-  'settings.languageHint': 'Predefinita per le nuove carte.',
+
   'settings.currency': 'Valuta',
-  'settings.currencyHint': 'Negozio usato per griglia, piè di pagina e statistiche.',
+
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dollaro (CardKingdom)',
   'settings.close': 'Chiudi',

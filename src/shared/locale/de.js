@@ -87,13 +87,13 @@ module.exports = {
   'settings.notSelected': 'Nicht ausgewählt',
   'settings.emptyFolders': 'Leere Ordner',
   'settings.showEmpty': 'Ordner ohne Karten anzeigen',
-  'settings.emptyHint': 'Ausgeblendete Ordner erscheinen beim Ziehen von Karten.',
+
   'settings.uiLanguage': 'Sprache der Oberfläche',
-  'settings.uiLanguageHint': 'Das Fenster lädt neu, um sie anzuwenden.',
+
   'settings.language': 'Sprache der Karten',
-  'settings.languageHint': 'Standard für neue Karten.',
+
   'settings.currency': 'Währung',
-  'settings.currencyHint': 'Händler für Raster, Fußzeile und Statistik.',
+
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dollar (CardKingdom)',
   'settings.close': 'Schließen',

@@ -87,13 +87,13 @@ module.exports = {
   'settings.notSelected': 'Non sélectionnée',
   'settings.emptyFolders': 'Dossiers vides',
   'settings.showEmpty': 'afficher les dossiers sans cartes',
-  'settings.emptyHint': 'Les dossiers masqués apparaissent pendant le déplacement de cartes.',
+
   'settings.uiLanguage': 'Langue de l\'interface',
-  'settings.uiLanguageHint': 'La fenêtre se recharge pour l\'appliquer.',
+
   'settings.language': 'Langue des cartes',
-  'settings.languageHint': 'Par défaut pour les nouvelles cartes.',
+
   'settings.currency': 'Devise',
-  'settings.currencyHint': 'Boutique utilisée pour la grille, le pied de page et les statistiques.',
+
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dollar (CardKingdom)',
   'settings.close': 'Fermer',

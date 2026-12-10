@@ -39,7 +39,7 @@ const macaco = {
     currency: 'eur',
     uiLanguage: 'en',
     theme: 'rounded',
-    emptyFolders: false
+    emptyFolders: true
   },
 
   t: (key, ...args) => {
