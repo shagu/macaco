@@ -29,10 +29,13 @@ class TextFile {
     for (const card of list) {
       const id = filesystem.identifier(card)
       if (duplicates[id]) {
+        const line = `${duplicates[id].length}x ${card.name} [${filesystem.identifier(card)}]`
+
         if (folder) {
-          string += `${folder.replace(':', '\\:')}: ${duplicates[id].length}x ${card.name} [${filesystem.identifier(card)}]\r\n`
+          // windows folder keys use the platform separator, the file format keeps slashes
+          string += `${folder.replaceAll('\\', '/').replace(':', '\\:')}: ${line}\r\n`
         } else {
-          string += `${duplicates[id].length}x ${card.name} [${filesystem.identifier(card)}]\r\n`
+          string += `${line}\r\n`
         }
 
         delete duplicates[id]
@@ -58,7 +61,7 @@ class TextFile {
 
     if (collection && collection[1]) {
       const [edition, number, language, foil] = this.meta(collection[4])
-      const folder = collection[1].replaceAll('_!COLON!_', ':')
+      const folder = collection[1].replaceAll('_!COLON!_', ':').replaceAll('\\', '/')
       const amount = collection[2]
       const name = collection[3].replaceAll('_!COLON!_', ':')
       card = { folder, amount, name, edition, number, language, foil }
