@@ -108,8 +108,9 @@ class Collection {
     const report = () => {
       const percent = total ? (100.0 * done / total).toFixed() : 0
 
-      // one bar for the whole set instead of one flickering bar per file
-      shared.popup(i18n.t('popup.downloading'), label, i18n.t('popup.images', done, total), percent)
+      // the title is the key of a popup, so every set needs its own or two
+      // running downloads share one bar and overwrite each other
+      shared.popup(label, i18n.t('popup.downloading'), i18n.t('popup.images', done, total), percent)
 
       if (sender.isDestroyed()) return
       sender.send('browser-progress', { edition, done, total })
