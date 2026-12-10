@@ -50,7 +50,7 @@ jobs:
       # a fixed name lets every night replace the same file, releases keep the versioned one
       - name: build
         run: |
-          npm install
+          npm ci
           npx electron-builder --publish never ${ARTIFACT_NAME:+--config.artifactName="$ARTIFACT_NAME"}
 
       # installers only, the update files next to them are unused
