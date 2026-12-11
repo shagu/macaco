@@ -49,8 +49,8 @@ export default class UIWindowOverlay extends HTMLElement {
       justify-content: space-between;
       gap: 24px;
 
-      padding: 6px;
-      height: 36px;
+      padding: 5px 4px;
+      height: 26px;
 
       background: var(--surface-header);
       border-bottom: var(--border-width) var(--border-dark) solid;
