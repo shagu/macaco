@@ -40,9 +40,9 @@ module.exports = {
   'filter.count': 'Quantidade',
   'filter.edition': 'Edição',
   'menu.metadata': 'Atualizar metadados do Macaco',
-  'menu.importDelver': 'Importar cópia do DelverLens',
-  'menu.importText': 'Importar ficheiro de texto',
-  'menu.exportText': 'Exportar ficheiro de texto',
+  'menu.import': 'Importar arquivo',
+  'menu.export': 'Exportar arquivo',
+
   'menu.settings': 'Definições',
   'stats.total': 'Total',
   'stats.average': 'Média',
@@ -133,8 +133,8 @@ module.exports = {
   'popup.failed': '{0} descarregamentos falhados',
   'popup.retry': 'Recarrega a coleção para tentar de novo',
   'popup.queue': 'Fila: {0}',
-  'dialog.textFile': 'Ficheiro de texto',
-  'dialog.plainText': 'Ficheiro de texto simples',
+  'dialog.macacoTextFile': 'Arquivo de texto do Macaco',
+
   'popup.loading': 'A carregar metadados',
   'popup.downloadingCard': 'A descarregar base de cartas',
   'popup.downloadingLocale': 'A descarregar ficheiro de idiomas',
@@ -148,8 +148,10 @@ module.exports = {
   'dialog.databaseCorrupt': 'A base está corrompida e não foi possível substituí-la. Usa «Atualizar metadados do Macaco».',
   'dialog.delverFiles': 'Cópias do DelverLens',
   'dialog.allFiles': 'Todos os ficheiros',
-  'dialog.exportTitle': 'Exportar ficheiro de texto',
-  'dialog.exportLabel': 'Queres exportar a pasta atual ou a coleção inteira?',
+
+  'dialog.exportLabel': 'Deseja exportar a pasta atual ou toda a coleção?',
+
+  'dialog.manaboxTextFile': 'Arquivo de texto do ManaBox',
   'dialog.exportCollection': 'Coleção',
   'dialog.exportFolder': 'Pasta'
 }

@@ -40,9 +40,9 @@ module.exports = {
   'filter.count': 'Count',
   'filter.edition': 'Edition',
   'menu.metadata': 'Update Macaco Metadata',
-  'menu.importDelver': 'Import DelverLens Backup',
-  'menu.importText': 'Import Text File',
-  'menu.exportText': 'Export Text File',
+  'menu.import': 'Import File',
+  'menu.export': 'Export File',
+
   'menu.settings': 'Settings',
   'stats.total': 'Total',
   'stats.average': 'Average',
@@ -133,8 +133,8 @@ module.exports = {
   'popup.failed': '{0} downloads failed',
   'popup.retry': 'Reload the collection to try again',
   'popup.queue': 'Queue: {0}',
-  'dialog.textFile': 'Text File',
-  'dialog.plainText': 'Plain Text File',
+  'dialog.macacoTextFile': 'Macaco Text File',
+
   'popup.loading': 'Loading Metadata',
   'popup.downloadingCard': 'Downloading Card Database',
   'popup.downloadingLocale': 'Downloading Locale Database',
@@ -148,8 +148,10 @@ module.exports = {
   'dialog.databaseCorrupt': 'The database is corrupt and could not be replaced. Use "Update Macaco Metadata" to try again.',
   'dialog.delverFiles': 'DelverLens Backup Files',
   'dialog.allFiles': 'All Files',
-  'dialog.exportTitle': 'Export Text File',
+
   'dialog.exportLabel': 'Would you like to export the current folder or the entire collection?',
+
+  'dialog.manaboxTextFile': 'ManaBox Text File',
   'dialog.exportCollection': 'Collection',
   'dialog.exportFolder': 'Folder'
 }

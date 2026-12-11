@@ -11,35 +11,48 @@ class TextFile {
     return as.localeCompare(bs, undefined, { numeric: true })
   }
 
+  // sorted copy with duplicates grouped, the caller still owns the live array
+  grouped (cards, key) {
+    const groups = []
+    const seen = new Map()
+
+    for (const card of [...cards].sort(this.sort)) {
+      const id = key(card)
+      if (!seen.has(id)) {
+        seen.set(id, [])
+        groups.push(seen.get(id))
+      }
+      seen.get(id).push(card)
+    }
+
+    return groups
+  }
+
   cards (cards, folder) {
     let string = ''
 
-    const duplicates = { }
+    for (const group of this.grouped(cards, (card) => filesystem.identifier(card))) {
+      const card = group[0]
+      const line = `${group.length}x ${card.name} [${filesystem.identifier(card)}]`
 
-    // sort a copy, the caller still owns the live collection array
-    const list = [...cards].sort(this.sort)
-
-    // detect duplicates
-    for (const card of list) {
-      const id = filesystem.identifier(card)
-      duplicates[id] = duplicates[id] || []
-      duplicates[id].push(card)
+      if (folder) {
+        // windows folder keys use the platform separator, the file format keeps slashes
+        string += `${folder.replaceAll('\\', '/').replace(':', '\\:')}: ${line}\r\n`
+      } else {
+        string += `${line}\r\n`
+      }
     }
 
-    for (const card of list) {
-      const id = filesystem.identifier(card)
-      if (duplicates[id]) {
-        const line = `${duplicates[id].length}x ${card.name} [${filesystem.identifier(card)}]`
+    return string
+  }
 
-        if (folder) {
-          // windows folder keys use the platform separator, the file format keeps slashes
-          string += `${folder.replaceAll('\\', '/').replace(':', '\\:')}: ${line}\r\n`
-        } else {
-          string += `${line}\r\n`
-        }
+  manaboxCards (cards) {
+    let string = ''
 
-        delete duplicates[id]
-      }
+    // manaBox knows no language, copies of a printing merge into one line
+    for (const group of this.grouped(cards, (card) => `${card.edition}.${card.number}${card.foil ? '.f' : ''}`)) {
+      const card = group[0]
+      string += `${group.length} ${card.name} (${card.edition.toUpperCase()}) ${card.number}${card.foil ? ' F' : ''}\r\n`
     }
 
     return string
@@ -56,6 +69,7 @@ class TextFile {
     line = line.replaceAll('\\:', '_!COLON!_')
     const collection = line.match(/(.*?): (.*?)x (.*?) ?\[(.*)\]/i)
     const decklist = line.match(/(.*?)x (.*?) ?\[(.*)\]/i)
+    const manabox = line.match(/^\s*(\d+)x?\s+(.+?)\s*\(([a-zA-Z0-9]+)\)\s+(\S+)(?:\s+(F))?\s*$/i)
 
     let card = {}
 
@@ -71,6 +85,15 @@ class TextFile {
       const amount = decklist[1]
       const name = decklist[2].replaceAll('_!COLON!_', ':')
       card = { folder, amount, name, edition, number, language, foil }
+    } else if (manabox && manabox[1]) {
+      // manaBox carries no language, the importer fills in the card language
+      const folder = dir
+      const amount = manabox[1]
+      const name = manabox[2].replaceAll('_!COLON!_', ':')
+      const edition = manabox[3].toLowerCase()
+      const number = manabox[4]
+      const foil = !!manabox[5]
+      card = { folder, amount, name, edition, number, foil }
     } else if (line.length > 0) {
       console.log(`ERROR: Could not parse line: "${line.replaceAll('_!COLON!_', ':')}"`)
     }
@@ -86,6 +109,20 @@ class TextFile {
     } else {
       for (const [folder, cards] of Object.entries(contents)) {
         string += this.cards(cards, folder)
+      }
+    }
+
+    fs.writeFileSync(file, string)
+  }
+
+  async exportManabox (file, contents) {
+    let string = ''
+
+    if (Array.isArray(contents)) {
+      string += this.manaboxCards(contents)
+    } else {
+      for (const cards of Object.values(contents)) {
+        string += this.manaboxCards(cards)
       }
     }
 

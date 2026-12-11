@@ -40,9 +40,9 @@ module.exports = {
   'filter.count': 'Cantidad',
   'filter.edition': 'Edición',
   'menu.metadata': 'Actualizar metadatos de Macaco',
-  'menu.importDelver': 'Importar copia de DelverLens',
-  'menu.importText': 'Importar archivo de texto',
-  'menu.exportText': 'Exportar archivo de texto',
+  'menu.import': 'Importar archivo',
+  'menu.export': 'Exportar archivo',
+
   'menu.settings': 'Ajustes',
   'stats.total': 'Total',
   'stats.average': 'Media',
@@ -133,8 +133,8 @@ module.exports = {
   'popup.failed': '{0} descargas fallidas',
   'popup.retry': 'Recarga la colección para intentarlo de nuevo',
   'popup.queue': 'Cola: {0}',
-  'dialog.textFile': 'Archivo de texto',
-  'dialog.plainText': 'Archivo de texto plano',
+  'dialog.macacoTextFile': 'Archivo de texto de Macaco',
+
   'popup.loading': 'Cargando metadatos',
   'popup.downloadingCard': 'Descargando base de cartas',
   'popup.downloadingLocale': 'Descargando archivo de idiomas',
@@ -148,8 +148,10 @@ module.exports = {
   'dialog.databaseCorrupt': 'La base está dañada y no se pudo sustituir. Usa «Actualizar metadatos de Macaco».',
   'dialog.delverFiles': 'Copias de DelverLens',
   'dialog.allFiles': 'Todos los archivos',
-  'dialog.exportTitle': 'Exportar archivo de texto',
+
   'dialog.exportLabel': '¿Quieres exportar la carpeta actual o toda la colección?',
+
+  'dialog.manaboxTextFile': 'Archivo de texto de ManaBox',
   'dialog.exportCollection': 'Colección',
   'dialog.exportFolder': 'Carpeta'
 }

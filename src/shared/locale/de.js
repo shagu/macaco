@@ -40,9 +40,9 @@ module.exports = {
   'filter.count': 'Anzahl',
   'filter.edition': 'Edition',
   'menu.metadata': 'Macaco-Metadaten aktualisieren',
-  'menu.importDelver': 'DelverLens-Backup importieren',
-  'menu.importText': 'Textdatei importieren',
-  'menu.exportText': 'Textdatei exportieren',
+  'menu.import': 'Datei importieren',
+  'menu.export': 'Datei exportieren',
+
   'menu.settings': 'Einstellungen',
   'stats.total': 'Gesamt',
   'stats.average': 'Durchschnitt',
@@ -133,8 +133,8 @@ module.exports = {
   'popup.failed': '{0} Downloads fehlgeschlagen',
   'popup.retry': 'Lade die Sammlung neu, um es erneut zu versuchen',
   'popup.queue': 'Warteschlange: {0}',
-  'dialog.textFile': 'Textdatei',
-  'dialog.plainText': 'Textdatei',
+  'dialog.macacoTextFile': 'Macaco-Textdatei',
+
   'popup.loading': 'Metadaten werden geladen',
   'popup.downloadingCard': 'Lade Kartendatenbank herunter',
   'popup.downloadingLocale': 'Lade Sprachdatei herunter',
@@ -148,8 +148,10 @@ module.exports = {
   'dialog.databaseCorrupt': 'Die Datenbank ist beschädigt und konnte nicht ersetzt werden. Nutze "Macaco-Metadaten aktualisieren".',
   'dialog.delverFiles': 'DelverLens-Backup-Dateien',
   'dialog.allFiles': 'Alle Dateien',
-  'dialog.exportTitle': 'Textdatei exportieren',
-  'dialog.exportLabel': 'Soll der aktuelle Ordner oder die gesamte Sammlung exportiert werden?',
+
+  'dialog.exportLabel': 'Möchten Sie den aktuellen Ordner oder die gesamte Sammlung exportieren?',
+
+  'dialog.manaboxTextFile': 'ManaBox-Textdatei',
   'dialog.exportCollection': 'Sammlung',
   'dialog.exportFolder': 'Ordner'
 }

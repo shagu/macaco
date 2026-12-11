@@ -40,9 +40,9 @@ module.exports = {
   'filter.count': 'Nombre',
   'filter.edition': 'Édition',
   'menu.metadata': 'Mettre à jour les métadonnées Macaco',
-  'menu.importDelver': 'Importer une sauvegarde DelverLens',
-  'menu.importText': 'Importer un fichier texte',
-  'menu.exportText': 'Exporter un fichier texte',
+  'menu.import': 'Importer un fichier',
+  'menu.export': 'Exporter un fichier',
+
   'menu.settings': 'Paramètres',
   'stats.total': 'Total',
   'stats.average': 'Moyenne',
@@ -133,8 +133,8 @@ module.exports = {
   'popup.failed': '{0} téléchargements échoués',
   'popup.retry': 'Recharge la collection pour réessayer',
   'popup.queue': 'File : {0}',
-  'dialog.textFile': 'Fichier texte',
-  'dialog.plainText': 'Fichier texte brut',
+  'dialog.macacoTextFile': 'Fichier texte Macaco',
+
   'popup.loading': 'Chargement des métadonnées',
   'popup.downloadingCard': 'Téléchargement de la base de cartes',
   'popup.downloadingLocale': 'Téléchargement du fichier de langues',
@@ -148,8 +148,10 @@ module.exports = {
   'dialog.databaseCorrupt': 'La base est corrompue et n\'a pas pu être remplacée. Utilise « Mettre à jour les métadonnées Macaco ».',
   'dialog.delverFiles': 'Sauvegardes DelverLens',
   'dialog.allFiles': 'Tous les fichiers',
-  'dialog.exportTitle': 'Exporter un fichier texte',
-  'dialog.exportLabel': 'Veux-tu exporter le dossier actuel ou toute la collection ?',
+
+  'dialog.exportLabel': 'Voulez-vous exporter le dossier actuel ou toute la collection ?',
+
+  'dialog.manaboxTextFile': 'Fichier texte ManaBox',
   'dialog.exportCollection': 'Collection',
   'dialog.exportFolder': 'Dossier'
 }

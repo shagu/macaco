@@ -355,6 +355,7 @@ class Collection {
 
     for (const card of cards) {
       card.collection = this.folder
+      card.language = card.language || settings.read().language
       card.metadata = await metadata.query(card)
       await filesystem.write(card)
     }
@@ -364,6 +365,10 @@ class Collection {
 
   async exportTextFile (file, contents) {
     textfile.export(file, contents)
+  }
+
+  async exportManabox (file, contents) {
+    textfile.exportManabox(file, contents)
   }
 }
 

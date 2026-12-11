@@ -1,4 +1,5 @@
 const electron = require('electron')
+const path = require('path')
 const shared = require('./shared.js')
 const collection = require('./collection.js')
 const metadata = require('./metadata.js')
@@ -256,35 +257,14 @@ class Ipc {
     shared.window.webContents.send('update-collection', collection.folder, collection.collection)
   }
 
-  async importDelver (event, file, ...args) {
-    if (!file) {
-      // show open dialog if folder is not set
-      const dialogOptions = {
-        properties: ['openFile'],
-        filters: [
-          { name: i18n.t('dialog.delverFiles'), extensions: ['dlens.bin', 'dlens', 'sqlite'] },
-          { name: i18n.t('dialog.allFiles'), extensions: ['*'] }
-        ]
-      }
-
-      const result = await electron.dialog.showOpenDialog(dialogOptions)
-      if (!result.filePaths || result.canceled) return
-      file = result.filePaths[0]
-    }
-
-    // reload collection
-    await collection.importDelver(file)
-
-    // notify frontend
-    shared.window.webContents.send('update-collection', collection.folder, collection.collection)
-  }
-
   async importTextFile (event, folder) {
-    // show open dialog if folder is not set
+    // electron does not report the chosen filter, the file decides below
     const dialogOptions = {
       properties: ['openFile'],
       filters: [
-        { name: i18n.t('dialog.textFile'), extensions: ['txt'] },
+        { name: i18n.t('dialog.macacoTextFile'), extensions: ['txt'] },
+        { name: i18n.t('dialog.manaboxTextFile'), extensions: ['txt'] },
+        { name: i18n.t('dialog.delverFiles'), extensions: ['dlens.bin', 'dlens', 'sqlite'] },
         { name: i18n.t('dialog.allFiles'), extensions: ['*'] }
       ]
     }
@@ -294,20 +274,33 @@ class Ipc {
     const file = result.filePaths[0]
 
     // reload collection
-    await collection.importTextFile(file, folder)
+    if (/\.(dlens\.bin|dlens|sqlite)$/i.test(file)) {
+      await collection.importDelver(file)
+    } else {
+      await collection.importTextFile(file, folder)
+    }
 
     // notify frontend
     shared.window.webContents.send('update-collection', collection.folder, collection.collection)
   }
 
   async exportTextFile (event, contents) {
+    // electron does not report the chosen filter, the file name decides
     const result = await electron.dialog.showSaveDialog({
-      filters: [{ name: i18n.t('dialog.plainText'), extensions: ['txt'] }]
+      defaultPath: 'collection.txt',
+      filters: [
+        { name: i18n.t('dialog.macacoTextFile'), extensions: ['txt'] },
+        { name: i18n.t('dialog.manaboxTextFile'), extensions: ['txt'] }
+      ]
     })
 
     if (!result.filePath || result.canceled) return
 
-    await collection.exportTextFile(result.filePath, contents)
+    if (/manabox/i.test(path.basename(result.filePath))) {
+      await collection.exportManabox(result.filePath, contents)
+    } else {
+      await collection.exportTextFile(result.filePath, contents)
+    }
   }
 
   register () {
@@ -316,7 +309,6 @@ class Ipc {
     electron.ipcMain.handle('window-close', this.windowClose)
 
     electron.ipcMain.handle('reload-metadata', this.reloadMetadata)
-    electron.ipcMain.handle('import-delver', this.importDelver)
 
     electron.ipcMain.handle('set-collection', this.setCollection)
     electron.ipcMain.handle('set-default-collection', this.setDefaultCollection)

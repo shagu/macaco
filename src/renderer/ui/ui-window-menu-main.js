@@ -5,9 +5,8 @@ export default class UIWindowMenuMain extends HTMLElement {
 
   static template = html`
     <m-button id="metadata">${macaco.t('menu.metadata')}</m-button>
-    <m-button id="importDelver" disabled>${macaco.t('menu.importDelver')}</m-button>
-    <m-button id="importTextFile" disabled>${macaco.t('menu.importText')}</m-button>
-    <m-button id="exportTextFile" disabled>${macaco.t('menu.exportText')}</m-button>
+    <m-button id="import" disabled>${macaco.t('menu.import')}</m-button>
+    <m-button id="export" disabled>${macaco.t('menu.export')}</m-button>
     <m-button id="settings">${macaco.t('menu.settings')}</m-button>
   `
 
@@ -59,17 +58,13 @@ export default class UIWindowMenuMain extends HTMLElement {
       macaco.ipc.invoke('reload-metadata', true)
     }
 
-    this.dom.importDelver.onclick = (e) => {
-      macaco.ipc.invoke('import-delver')
-    }
-
-    this.dom.importTextFile.onclick = (e) => {
+    this.dom.import.onclick = (e) => {
       macaco.ipc.invoke('import-textfile', macaco.collection.folder)
     }
 
-    this.dom.exportTextFile.onclick = (e) => {
+    this.dom.export.onclick = (e) => {
       const dialog = {
-        title: macaco.t('dialog.exportTitle'),
+        title: macaco.t('menu.export'),
         label: macaco.t('dialog.exportLabel'),
         yes: {
           label: macaco.t('dialog.exportCollection'),
@@ -84,11 +79,10 @@ export default class UIWindowMenuMain extends HTMLElement {
       macaco.events.invoke('set-overlay-dialog', dialog)
     }
 
-    // disable delver import button while nothing is loaded
+    // import and export stay disabled while nothing is loaded
     macaco.events.register('update-collection-contents', (ev, contents) => {
-      this.dom.importDelver.disabled = false
-      this.dom.importTextFile.disabled = false
-      this.dom.exportTextFile.disabled = false
+      this.dom.import.disabled = false
+      this.dom.export.disabled = false
     })
   }
 }
