@@ -29,7 +29,7 @@ export default class UIWindowMenuFilter extends HTMLElement {
 
     <m-grid horizontal="1" gap="1px">
       <div class="menu-multi-label">${macaco.t('filter.type')}</div>
-      <div><m-button title="Instant" id="filter-type-instant">${macaco.icons.white}</m-button></div>
+      <div><m-button title="Instant" id="filter-type-instant">${macaco.icons.instant}</m-button></div>
       <div><m-button title="Sorcery" id="filter-type-sorcery">${macaco.icons.sorcery}</m-button></div>
       <div><m-button title="Creature" id="filter-type-creature">${macaco.icons.creature}</m-button></div>
       <div><m-button title="Enchantment" id="filter-type-enchantment">${macaco.icons.enchantment}</m-button></div>
