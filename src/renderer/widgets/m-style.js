@@ -1,5 +1,5 @@
 // the theme applier: flattens the active theme into css custom properties on
-// :root. the theme scheme decides the mode, system follows the os setting.
+// :root. the darkMode setting picks the mode, auto follows the os setting.
 const themes = macaco.themes
 const root = document.documentElement
 const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -9,7 +9,7 @@ let current = null
 const apply = () => {
   const name = macaco.settings.theme
   const theme = themes.get(name)
-  const mode = theme.scheme === 'system' ? (media.matches ? 'dark' : 'light') : theme.scheme
+  const mode = themes.resolve(name, macaco.settings.darkMode, media.matches)
 
   current = theme
   root.style.colorScheme = mode
@@ -21,10 +21,10 @@ const apply = () => {
 
 apply()
 
-// only themes that follow the system react to a mode switch, the main process
-// forces the native scheme for all others
+// only an auto choice on a system theme reacts to an os switch, the main
+// process forces the native scheme for all other cases
 media.addEventListener('change', () => {
-  if (current && current.scheme === 'system') apply()
+  if (current && current.scheme === 'system' && macaco.settings.darkMode !== 'dark' && macaco.settings.darkMode !== 'light') apply()
 })
 
 macaco.events.register('update-settings', () => apply())

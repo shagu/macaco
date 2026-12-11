@@ -6,6 +6,16 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   static template = html`
     <div class="section">${macaco.t('settings.appearance')}</div>
     <div class="themes" id="themes"></div>
+    <div class="row">
+      <div class="label">${macaco.t('settings.darkMode')}</div>
+      <div class="control">
+        <div class="modes" id="modes">
+          <button type="button" data-mode="light">${macaco.t('settings.light')}</button>
+          <button type="button" data-mode="dark">${macaco.t('settings.dark')}</button>
+          <button type="button" data-mode="auto">${macaco.t('settings.auto')}</button>
+        </div>
+      </div>
+    </div>
 
     <div class="section">${macaco.t('settings.general')}</div>
     <div class="row">
@@ -198,6 +208,45 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       line-height: 1.1;
     }
 
+    /* light, dark or following the os, fixed-mode themes grey out the rest */
+    .modes {
+      display: flex;
+      gap: 4px;
+    }
+
+    .modes button {
+      flex: 1;
+      appearance: none;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 5px 6px;
+      border: var(--border-width) var(--border-light) solid;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--font-normal);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .modes button:hover:not(:disabled) {
+      background: var(--color-hover);
+    }
+
+    .modes button.active {
+      background: var(--color-accent);
+      border-color: var(--color-notify);
+    }
+
+    .modes button:disabled {
+      color: var(--font-dark);
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .modes button:focus-visible {
+      outline: 1px var(--color-notify) solid;
+    }
+
     .check {
       display: flex;
       align-items: center;
@@ -279,6 +328,7 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   dom = {}
   report = { entries: [], broken: [] }
   theme = macaco.themes.fallback
+  darkMode = 'auto'
   request = 0
   loaded = 'en'
 
@@ -356,6 +406,28 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       element.classList.toggle('active', active)
       element.setAttribute('aria-pressed', `${active}`)
     }
+
+    this.markMode()
+  }
+
+  // a fixed-mode theme pins its buttons, the saved choice stays untouched
+  // and comes back with a theme that supports it again
+  markMode () {
+    const theme = macaco.themes.get(this.theme)
+
+    for (const element of this.dom.modes.querySelectorAll('button')) {
+      const fixed = theme.scheme !== 'system'
+      const active = fixed ? element.dataset.mode === theme.scheme : element.dataset.mode === this.darkMode
+      element.disabled = fixed && !active
+      element.classList.toggle('active', active)
+      element.setAttribute('aria-pressed', `${active}`)
+    }
+  }
+
+  selectMode (mode) {
+    this.darkMode = mode
+    this.markMode()
+    this.apply()
   }
 
   selectTheme (key) {
@@ -371,6 +443,7 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     const current = (macaco.collection.path || '').replace(/\/+$/, '')
     const standard = (settings.path || '').replace(/\/+$/, '')
     this.dom.useCurrent.disabled = !current || current === standard
+    this.darkMode = ['light', 'dark', 'auto'].includes(settings.darkMode) ? settings.darkMode : 'auto'
     this.markTheme(macaco.themes.list.includes(settings.theme) ? settings.theme : macaco.themes.fallback)
     this.dom.uiLanguage.value = settings.uiLanguage || 'en'
     this.dom.language.value = settings.language
@@ -383,6 +456,7 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     const values = {
       ...macaco.settings,
       theme: this.theme,
+      darkMode: this.darkMode,
       uiLanguage: this.dom.uiLanguage.value,
       language: this.dom.language.value,
       currency: this.dom.currency.value,
@@ -557,6 +631,10 @@ export default class UIWindowOverlaySettings extends HTMLElement {
 
     this.buildThemes()
     this.markTheme(this.theme)
+
+    for (const element of this.dom.modes.querySelectorAll('button')) {
+      element.onclick = () => this.selectMode(element.dataset.mode)
+    }
 
     // interface languages, see shared/locale/index.js
     for (const language of macaco.locale.uiLanguages) {

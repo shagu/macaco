@@ -32,7 +32,8 @@ electron.app.whenReady().then(async () => {
   shared.window = window
 
   // follow the saved theme before the first paint
-  theme.apply(settings.read().theme)
+  const saved = settings.read()
+  theme.apply(saved.theme, saved.darkMode)
   theme.watch()
 
   // setup content, handlers first so the preload can read the settings synchronously

@@ -4,6 +4,8 @@
 // a theme has:
 //   label: the name shown in the settings
 //   scheme: 'system' | 'light' | 'dark', electron's nativeTheme follows it
+//   darkMode setting: 'auto' | 'light' | 'dark', resolve() folds it into the
+//     mode a theme actually shows, single-mode themes always win
 //   shape: corner, border, blur and shadow values shared by both modes
 //   light / dark: palettes per mode, a mode without palette inherits the base
 //
@@ -289,4 +291,12 @@ const parse = (name, mode) => {
   return tokens
 }
 
-module.exports = { list, fallback, get, parse }
+// the mode a theme shows for a darkMode choice, systemDark is the os setting
+const resolve = (name, darkMode, systemDark) => {
+  const theme = get(name)
+  if (theme.scheme !== 'system') return theme.scheme
+  if (darkMode === 'light' || darkMode === 'dark') return darkMode
+  return systemDark ? 'dark' : 'light'
+}
+
+module.exports = { list, fallback, get, parse, resolve }

@@ -10,6 +10,7 @@ const defaults = {
   currency: 'eur',
   uiLanguage: 'en',
   theme: 'rounded',
+  darkMode: 'auto',
   emptyFolders: true
 }
 

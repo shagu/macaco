@@ -21,7 +21,7 @@ Macaco can add new cards to your library by simply typing the `set` and the `num
 
 ## Themes
 
-The appearance is picked in the settings. Default and Legacy follow the system light and dark mode, with Default adding softer corners. Glass is a light theme, Cupertino follows the system with frosted panels and OLED uses true black surfaces.
+The appearance is picked in the settings. Default and Legacy follow the system light and dark mode, with Default adding softer corners. Glass is a light theme, Cupertino follows the system with frosted panels and OLED uses true black surfaces. For the themes that follow the system, the light and dark mode can also be fixed or left automatic in the settings; Glass and OLED stay fixed to their mode.
 
 ## Download
 

@@ -78,6 +78,11 @@ module.exports = {
   'sets.results': '{0} results, {1} owned',
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
+
+  'settings.darkMode': 'Dark Mode',
+  'settings.light': 'Light',
+  'settings.dark': 'Dark',
+  'settings.auto': 'Auto',
   'settings.general': 'General',
   'settings.library': 'Library',
   'settings.cards': 'Cards',
@@ -88,13 +93,9 @@ module.exports = {
   'settings.useCurrent': 'Use Current',
   'settings.emptyFolders': 'Empty Folders',
   'settings.showEmpty': 'show folders without cards',
-
   'settings.uiLanguage': 'Interface Language',
-
   'settings.language': 'Card Language',
-
   'settings.currency': 'Currency',
-
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dollar (CardKingdom)',
   'settings.close': 'Close',

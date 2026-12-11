@@ -98,11 +98,12 @@ class Ipc {
       currency: values.currency,
       uiLanguage: values.uiLanguage,
       theme: values.theme || current.theme,
+      darkMode: ['light', 'dark', 'auto'].includes(values.darkMode) ? values.darkMode : current.darkMode,
       emptyFolders: !!values.emptyFolders
     })
 
-    // the native scheme follows the chosen theme
-    theme.apply(updated.theme)
+    // the native scheme follows the chosen theme and mode
+    theme.apply(updated.theme, updated.darkMode)
 
     // only the card language and the currency change every card, a theme or
     // an empty-folder toggle is renderer side and must not rescan the library

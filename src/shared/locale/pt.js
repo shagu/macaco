@@ -78,6 +78,11 @@ module.exports = {
   'sets.results': '{0} resultados, {1} na coleção',
   'settings.title': 'Definições',
   'settings.appearance': 'Aparência',
+
+  'settings.darkMode': 'Modo escuro',
+  'settings.light': 'Claro',
+  'settings.dark': 'Escuro',
+  'settings.auto': 'Automático',
   'settings.general': 'Geral',
   'settings.library': 'Biblioteca',
   'settings.cards': 'Cartas',
@@ -88,13 +93,9 @@ module.exports = {
   'settings.useCurrent': 'Usar a coleção atual',
   'settings.emptyFolders': 'Pastas vazias',
   'settings.showEmpty': 'mostrar pastas sem cartas',
-
   'settings.uiLanguage': 'Idioma da interface',
-
   'settings.language': 'Idioma das cartas',
-
   'settings.currency': 'Moeda',
-
   'settings.currencyEur': 'Euro (Cardmarket)',
   'settings.currencyUsd': 'Dólar (CardKingdom)',
   'settings.close': 'Fechar',
