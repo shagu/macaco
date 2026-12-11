@@ -29,8 +29,9 @@ export default class UIWindowContext extends HTMLElement {
       flex-direction: column;
 
       width: max-content;
-      min-width: 160px;
-      max-height: max-content;
+      min-width: 200px;
+      max-height: min(70vh, 560px);
+      overflow-y: auto;
 
       background: var(--surface-panel);
       border: var(--border-width) var(--border-normal) solid;
@@ -38,22 +39,84 @@ export default class UIWindowContext extends HTMLElement {
       box-shadow: var(--shadow);
       backdrop-filter: var(--blur);
 
-      padding: 5px;
+      padding: 4px;
+      animation: context-in 0.08s ease-out;
     }
 
-    m-button {
+    @keyframes context-in {
+      from { opacity: 0; }
+    }
+
+    /* flat rows instead of stacked bordered buttons, hover marks the target */
+    .entry {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 6px 10px;
+
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--font-normal);
+      font: inherit;
+      text-align: left;
       white-space: nowrap;
-      min-width: 100%;
-      margin: 1px;
+      cursor: default;
+    }
+
+    .entry:hover:not(:disabled) {
+      background: var(--color-hover);
+    }
+
+    .entry:active:not(:disabled) {
+      background: var(--color-select);
+    }
+
+    .entry:disabled {
+      color: var(--font-dark);
+    }
+
+    .entry .arrow {
+      color: var(--font-dark);
+      font-size: 10px;
+    }
+
+    .head {
+      padding: 6px 10px 2px;
+      color: var(--font-dark);
+      font-size: small;
+      white-space: nowrap;
+    }
+
+    .sep {
+      height: 1px;
+      margin: 4px 8px;
+      background: var(--border-light);
     }
   `
 
   dom = {}
   state = null
 
-  entry (label, run, close = true) {
-    const button = document.createElement('m-button')
+  entry (label, run, close = true, arrow = false, disabled = false) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'entry'
+    button.disabled = disabled
     button.innerHTML = label
+
+    if (arrow) {
+      const mark = document.createElement('span')
+      mark.className = 'arrow'
+      mark.innerText = '▸'
+      button.appendChild(mark)
+    }
 
     button.onclick = (ev) => {
       ev.stopPropagation()
@@ -64,17 +127,66 @@ export default class UIWindowContext extends HTMLElement {
     this.dom.menu.appendChild(button)
   }
 
+  head (text) {
+    if (!text) return
+
+    const element = document.createElement('div')
+    element.className = 'head'
+    element.innerText = text
+    this.dom.menu.appendChild(element)
+  }
+
+  separator () {
+    const element = document.createElement('div')
+    element.className = 'sep'
+    this.dom.menu.appendChild(element)
+  }
+
   show (state) {
     this.state = state
     this.dom.menu.innerHTML = ''
 
-    const cards = state.cards
-    const plural = cards.length > 1 ? 's' : ''
+    if (state.kind === 'folder') {
+      const root = (state.absolute || '').split('/').filter(Boolean).pop()
+      this.head(state.folder === '.' ? root : state.folder)
+      this.entry(macaco.t('context.openFolder'), () => macaco.events.invoke('set-collection-folder', state.folder))
+      this.entry(macaco.t('context.newSubfolder'), () => macaco.events.invoke('library-new-folder', state.folder))
+      this.entry(macaco.t('context.copyPath'), () => {
+        navigator.clipboard.writeText(state.absolute || state.folder).catch(() => {})
+      })
+    } else if (state.kind === 'library') {
+      this.entry(macaco.t('context.newFolder'), () => macaco.events.invoke('library-new-folder', ''))
+      this.entry(macaco.t('context.openCollection'), () => macaco.ipc.invoke('set-collection'))
+      this.entry(macaco.t('context.reload'), () => macaco.ipc.invoke('reload-collection'))
+    } else if (state.kind === 'content') {
+      const list = macaco.collection.contents[macaco.collection.folder] || []
+      this.entry(macaco.t('context.selectAll'), () => {
+        macaco.collection.selection = [...list]
+        macaco.events.invoke('update-collection-selection', macaco.collection.selection)
+      }, true, false, !list.length)
+      this.separator()
+      this.entry(macaco.t('context.newFolder'), () => macaco.events.invoke('library-new-folder', ''))
+      this.entry(macaco.t('context.reload'), () => macaco.ipc.invoke('reload-collection'))
+    } else {
+      const cards = state.cards
+      const plural = cards.length > 1 ? 's' : ''
+      const single = state.card || cards[0]
+      const name = (single && single.metadata && single.metadata.name) || (single && single.identifier)
 
-    this.entry(macaco.t('context.open'), () => macaco.events.invoke('set-overlay-image', state.image))
-    this.entry(macaco.t(plural ? 'context.downloadMany' : 'context.download'), () => macaco.ipc.invoke('download-images', cards))
-    this.entry(macaco.t('context.move'), () => this.folders(), false)
-    this.entry(macaco.t('context.delete', cards.length), () => this.remove(cards))
+      // open only ever shows the clicked card, the rest acts on the selection
+      this.head(name)
+      this.entry(macaco.t('context.open'), () => macaco.events.invoke('set-overlay-image', state.image))
+
+      if (cards.length > 1) {
+        this.separator()
+        this.head(macaco.t('context.selected', cards.length))
+      }
+
+      this.entry(macaco.t(plural ? 'context.downloadMany' : 'context.download'), () => macaco.ipc.invoke('download-images', cards))
+      this.entry(macaco.t('context.move'), () => this.folders(), false, true)
+      this.separator()
+      this.entry(macaco.t('context.delete', cards.length), () => this.remove(cards))
+    }
 
     this.style.display = 'block'
     this.position()
@@ -85,9 +197,18 @@ export default class UIWindowContext extends HTMLElement {
     const cards = this.state.cards
     this.dom.menu.innerHTML = ''
 
+    this.head(macaco.t('context.move'))
+    this.entry(macaco.t('context.back'), () => this.show(this.state), false)
+    this.separator()
+
     for (const folder of Object.keys(macaco.collection.contents)) {
       if (folder === macaco.collection.folder) continue
-      this.entry(folder, () => macaco.ipc.invoke('set-card-folder', cards, folder))
+
+      // the root is named after the collection folder, not after its path
+      const label = folder === '.'
+        ? (macaco.collection.path || '').split('/').filter(Boolean).pop() || macaco.t('library.root')
+        : folder
+      this.entry(label, () => macaco.ipc.invoke('set-card-folder', cards, folder))
     }
 
     this.position()

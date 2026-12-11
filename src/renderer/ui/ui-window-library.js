@@ -159,6 +159,19 @@ export default class UIWindowLibrary extends HTMLElement {
 
     this.dom['container-box'].style.display = 'none'
 
+    this.dom['container-box'].oncontextmenu = (ev) => {
+      ev.preventDefault()
+      if (macaco.mode !== 'collection') return
+      macaco.events.invoke('set-context-menu', { kind: 'library', x: ev.clientX, y: ev.clientY })
+    }
+
+    // the context menus seed the input with the parent folder
+    macaco.events.register('library-new-folder', (ev, folder) => {
+      const input = this.dom['folder-input']
+      input.focus()
+      input.value = folder && folder !== '.' ? `${folder}/` : ''
+    })
+
     this.dom['folder-input'].onfocus = (e) => {
       this.dom['folder-input'].classList.add('active')
       this.dom['folder-input'].value = ''

@@ -157,6 +157,13 @@ export default class UIWindowContent extends HTMLElement {
       if (e.id) this.dom[e.id] = this.shadow.getElementById(e.id)
     }
 
+    // right click on empty space offers the folder wide actions
+    this.dom.cards.oncontextmenu = (ev) => {
+      ev.preventDefault()
+      if (macaco.mode !== 'collection') return
+      macaco.events.invoke('set-context-menu', { kind: 'content', x: ev.clientX, y: ev.clientY })
+    }
+
     // rectangle selection state
     let rect = null
     let rectStart = null

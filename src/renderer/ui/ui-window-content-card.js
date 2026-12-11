@@ -160,9 +160,11 @@ export default class UIWindowContentCard extends HTMLElement {
     }
 
     macaco.events.invoke('set-context-menu', {
+      kind: 'cards',
       x: ev.clientX,
       y: ev.clientY,
       cards: [...macaco.collection.selection],
+      card,
       image: card.mtime ? `${card.fsurl}?d=${card.mtime}` : card.fsurl
     })
   }

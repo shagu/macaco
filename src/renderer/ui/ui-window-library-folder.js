@@ -131,6 +131,14 @@ export default class UIWindowLibraryFolder extends HTMLElement {
       ev.stopPropagation()
     }
 
+    this.dom.folder.oncontextmenu = (ev) => {
+      ev.preventDefault()
+      ev.stopPropagation()
+      if (macaco.mode !== 'collection') return
+      const absolute = this.path === '.' ? macaco.collection.path : `${macaco.collection.path}/${this.path}`
+      macaco.events.invoke('set-context-menu', { kind: 'folder', x: ev.clientX, y: ev.clientY, folder: this.path, absolute })
+    }
+
     this.dom.folder.ondragover = (ev) => {
       // required to all drops on this element
       ev.preventDefault()
