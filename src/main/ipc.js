@@ -57,7 +57,7 @@ class Ipc {
     if (window) window.close()
   }
 
-  async setCollection (event, folder, ...args) {
+  async setCollection (event, folder, remember) {
     if (!folder) {
       // show open dialog if folder is not set
       const result = await electron.dialog.showOpenDialog({
@@ -71,11 +71,18 @@ class Ipc {
     // reload collection
     await collection.set(folder)
 
-    // remember it for the next start
-    settings.write({ ...settings.read(), path: collection.folder })
+    // opening alone never becomes the standard collection, the settings
+    // dialog passes remember when the user picks the folder there
+    if (remember) settings.write({ ...settings.read(), path: collection.folder })
 
     // notify frontend
     shared.window.webContents.send('update-collection', collection.folder, collection.collection)
+  }
+
+  // pin the currently open collection as the standard one, from the settings
+  async setDefaultCollection (event, ...args) {
+    if (!collection.folder) return settings.read()
+    return settings.write({ ...settings.read(), path: collection.folder })
   }
 
   async getSettings (event, ...args) {
@@ -83,7 +90,7 @@ class Ipc {
   }
 
   async setSettings (event, values, ...args) {
-    // the collection path is owned by setCollection, the dialog only edits the rest
+    // the collection path is only written by setCollection and setDefaultCollection
     const current = settings.read()
     const updated = settings.write({
       ...current,
@@ -311,6 +318,7 @@ class Ipc {
     electron.ipcMain.handle('import-delver', this.importDelver)
 
     electron.ipcMain.handle('set-collection', this.setCollection)
+    electron.ipcMain.handle('set-default-collection', this.setDefaultCollection)
     electron.ipcMain.handle('reload-collection', this.reloadCollection)
 
     electron.ipcMain.handle('set-card-preview', this.setCardPreview)

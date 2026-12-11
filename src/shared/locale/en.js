@@ -82,9 +82,10 @@ module.exports = {
   'settings.library': 'Library',
   'settings.cards': 'Cards',
   'settings.maintenance': 'Maintenance',
-  'settings.collection': 'Collection',
+  'settings.collection': 'Standard Collection',
   'settings.change': 'Change Collection',
   'settings.notSelected': 'Not selected',
+  'settings.useCurrent': 'Use Current',
   'settings.emptyFolders': 'Empty Folders',
   'settings.showEmpty': 'show folders without cards',
 

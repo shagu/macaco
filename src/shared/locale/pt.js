@@ -82,9 +82,10 @@ module.exports = {
   'settings.library': 'Biblioteca',
   'settings.cards': 'Cartas',
   'settings.maintenance': 'Manutenção',
-  'settings.collection': 'Coleção',
+  'settings.collection': 'Coleção padrão',
   'settings.change': 'Mudar coleção',
   'settings.notSelected': 'Nada selecionado',
+  'settings.useCurrent': 'Usar a coleção atual',
   'settings.emptyFolders': 'Pastas vazias',
   'settings.showEmpty': 'mostrar pastas sem cartas',
 

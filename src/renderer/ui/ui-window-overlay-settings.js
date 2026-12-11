@@ -20,7 +20,10 @@ export default class UIWindowOverlaySettings extends HTMLElement {
     </div>
     <div class="row">
       <div class="label"></div>
-      <div class="control"><m-button id="browse">${macaco.t('settings.change')}</m-button></div>
+      <div class="control">
+        <m-button id="browse">${macaco.t('settings.change')}</m-button>
+        <m-button id="useCurrent">${macaco.t('settings.useCurrent')}</m-button>
+      </div>
     </div>
     <div class="row">
       <div class="label">${macaco.t('settings.emptyFolders')}</div>
@@ -212,6 +215,10 @@ export default class UIWindowOverlaySettings extends HTMLElement {
       padding: 4px;
     }
 
+    #browse {
+      margin-right: 4px;
+    }
+
     #summary {
       padding: 0 4px 6px;
       color: var(--font-dark);
@@ -359,6 +366,11 @@ export default class UIWindowOverlaySettings extends HTMLElement {
   fill (settings) {
     this.dom.path.innerHTML = settings.path || macaco.t('settings.notSelected')
 
+    // nothing to pin without an open collection, and once the current one
+    // is the standard collection there is nothing left to do
+    const current = (macaco.collection.path || '').replace(/\/+$/, '')
+    const standard = (settings.path || '').replace(/\/+$/, '')
+    this.dom.useCurrent.disabled = !current || current === standard
     this.markTheme(macaco.themes.list.includes(settings.theme) ? settings.theme : macaco.themes.fallback)
     this.dom.uiLanguage.value = settings.uiLanguage || 'en'
     this.dom.language.value = settings.language
@@ -502,7 +514,16 @@ export default class UIWindowOverlaySettings extends HTMLElement {
 
     this.dom.browse.onclick = (ev) => {
       parent.hide()
-      macaco.ipc.invoke('set-collection')
+      // picking here sets the standard collection, opening from the header does not
+      macaco.ipc.invoke('set-collection', null, true)
+    }
+
+    this.dom.useCurrent.onclick = (ev) => {
+      macaco.ipc.invoke('set-default-collection').then((settings) => {
+        if (!settings) return
+        macaco.settings = settings
+        this.fill(settings)
+      })
     }
 
     // no save button: every change is written immediately
