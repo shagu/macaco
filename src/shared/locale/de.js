@@ -152,6 +152,7 @@ module.exports = {
   'dialog.exportLabel': 'Möchten Sie den aktuellen Ordner oder die gesamte Sammlung exportieren?',
 
   'dialog.manaboxTextFile': 'ManaBox-Textdatei',
+  'dialog.deckstatsTextFile': 'Deckstats-Textdatei',
   'dialog.exportCollection': 'Sammlung',
   'dialog.exportFolder': 'Ordner'
 }

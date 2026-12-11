@@ -152,6 +152,7 @@ module.exports = {
   'dialog.exportLabel': 'Vuoi esportare la cartella corrente o l’intera collezione?',
 
   'dialog.manaboxTextFile': 'File di testo ManaBox',
+  'dialog.deckstatsTextFile': 'File di testo Deckstats',
   'dialog.exportCollection': 'Collezione',
   'dialog.exportFolder': 'Cartella'
 }

@@ -58,6 +58,18 @@ class TextFile {
     return string
   }
 
+  deckstatsCards (cards) {
+    let string = ''
+
+    // deckstats knows no language either, copies of a printing merge into one line
+    for (const group of this.grouped(cards, (card) => `${card.edition}.${card.number}${card.foil ? '.f' : ''}`)) {
+      const card = group[0]
+      string += `${group.length} [${card.edition.toUpperCase()}#${card.number}] ${card.name}${card.foil ? ' *F*' : ''}\r\n`
+    }
+
+    return string
+  }
+
   meta (string) {
     if (!string) return []
 
@@ -70,6 +82,7 @@ class TextFile {
     const collection = line.match(/(.*?): (.*?)x (.*?) ?\[(.*)\]/i)
     const decklist = line.match(/(.*?)x (.*?) ?\[(.*)\]/i)
     const manabox = line.match(/^\s*(\d+)x?\s+(.+?)\s*\(([a-zA-Z0-9]+)\)\s+(\S+)(?:\s+(F))?\s*$/i)
+    const deckstats = line.match(/^\s*(\d+)x?\s+\[([a-zA-Z0-9]+)#([^\s\]]+)\]\s+(.+?)\s*$/i)
 
     let card = {}
 
@@ -93,6 +106,16 @@ class TextFile {
       const edition = manabox[3].toLowerCase()
       const number = manabox[4]
       const foil = !!manabox[5]
+      card = { folder, amount, name, edition, number, foil }
+    } else if (deckstats && deckstats[1]) {
+      // deckstats carries no language either, tags after # are dropped
+      const folder = dir
+      const amount = deckstats[1]
+      let name = deckstats[4].replaceAll('_!COLON!_', ':').split('#')[0].trim()
+      const foil = /\*F\*/.test(name) || /\sF$/.test(name)
+      name = name.replace(/\*F\*/g, '').replace(/\sF$/, '').trim()
+      const edition = deckstats[2].toLowerCase()
+      const number = deckstats[3]
       card = { folder, amount, name, edition, number, foil }
     } else if (line.length > 0) {
       console.log(`ERROR: Could not parse line: "${line.replaceAll('_!COLON!_', ':')}"`)
@@ -129,14 +152,37 @@ class TextFile {
     fs.writeFileSync(file, string)
   }
 
+  async exportDeckstats (file, contents) {
+    let string = '//Main\r\n'
+
+    if (Array.isArray(contents)) {
+      string += this.deckstatsCards(contents)
+    } else {
+      for (const cards of Object.values(contents)) {
+        string += this.deckstatsCards(cards)
+      }
+    }
+
+    fs.writeFileSync(file, string)
+  }
+
   async import (file, folder) {
     const contents = fs.readFileSync(file, 'utf-8')
     const lines = contents.split(/\r?\n/)
 
     const cards = []
+    let section = ''
 
     for (const line of lines) {
-      const card = this.parse(line, folder)
+      // deckstats sections, sideboard and maybeboard land in named subfolders
+      if (line.trim().startsWith('//')) {
+        section = line.trim().slice(2).trim().toLowerCase()
+        continue
+      }
+
+      const sub = section === 'sideboard' ? 'Sideboard' : section === 'maybeboard' ? 'Maybeboard' : null
+      const dir = sub ? (folder === '.' ? sub : `${folder}/${sub}`) : folder
+      const card = this.parse(line, dir)
 
       for (let i = 1; i <= card.amount; i++) {
         cards.push({

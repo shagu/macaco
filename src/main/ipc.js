@@ -263,6 +263,7 @@ class Ipc {
       properties: ['openFile'],
       filters: [
         { name: i18n.t('dialog.macacoTextFile'), extensions: ['txt'] },
+        { name: i18n.t('dialog.deckstatsTextFile'), extensions: ['dec', 'txt'] },
         { name: i18n.t('dialog.manaboxTextFile'), extensions: ['txt'] },
         { name: i18n.t('dialog.delverFiles'), extensions: ['dlens.bin', 'dlens', 'sqlite'] },
         { name: i18n.t('dialog.allFiles'), extensions: ['*'] }
@@ -290,13 +291,16 @@ class Ipc {
       defaultPath: 'collection.txt',
       filters: [
         { name: i18n.t('dialog.macacoTextFile'), extensions: ['txt'] },
+        { name: i18n.t('dialog.deckstatsTextFile'), extensions: ['dec', 'txt'] },
         { name: i18n.t('dialog.manaboxTextFile'), extensions: ['txt'] }
       ]
     })
 
     if (!result.filePath || result.canceled) return
 
-    if (/manabox/i.test(path.basename(result.filePath))) {
+    if (/deckstats/i.test(path.basename(result.filePath))) {
+      await collection.exportDeckstats(result.filePath, contents)
+    } else if (/manabox/i.test(path.basename(result.filePath))) {
       await collection.exportManabox(result.filePath, contents)
     } else {
       await collection.exportTextFile(result.filePath, contents)

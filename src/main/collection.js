@@ -370,6 +370,10 @@ class Collection {
   async exportManabox (file, contents) {
     textfile.exportManabox(file, contents)
   }
+
+  async exportDeckstats (file, contents) {
+    textfile.exportDeckstats(file, contents)
+  }
 }
 
 module.exports = new Collection()
